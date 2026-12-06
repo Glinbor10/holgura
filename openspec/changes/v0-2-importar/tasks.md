@@ -14,7 +14,7 @@ Los tests usan un fichero **inventado** con el formato real; nunca datos del usu
 - [ ] 2.4 Propuesta de clasificación (gasto, ingreso, nómina, traspaso a Ahorro)
 
 ## 3. Datos (`src/data`)
-- [ ] 3.1 Lector del `.xlsx` (zip + XML); verificar con Context7 si se usa librería
+- [x] 3.1 Lector del `.xlsx` propio (zip con `DecompressionStream` + XML), sin librería nueva; probado con un fichero real de Santander
 - [ ] 3.2 Campo de origen en `Transaction` y validación en la copia de seguridad (campo opcional, sin subir `schemaVersion`)
 - [ ] 3.4 Campo "fuera de la cuenta" (efectivo) y su exclusión del saldo, en `Transaction` y en la copia de seguridad
 - [ ] 3.3 Guardado atómico del lote
