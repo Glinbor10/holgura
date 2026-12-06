@@ -1,6 +1,6 @@
 import CloseIcon from '@mui/icons-material/Close';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { Alert, Box, Button, Collapse, IconButton, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Collapse, FormControlLabel, IconButton, Stack, Switch, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
 import { Form, Link, redirect, useActionData, useSearchParams, type ActionFunctionArgs } from 'react-router-dom';
 import { AmountDisplay, Keypad } from '../components/AmountPad';
@@ -27,7 +27,8 @@ export const addAction = async ({ request }: ActionFunctionArgs) => {
   }
   try {
     if (kind === 'expense') {
-      await mutate((data) => addExpense(data, { date, amountCents: amount, categoryId: String(form.get('categoryId')), note }));
+      const outsideAccount = form.get('outsideAccount') === 'on' ? true : undefined;
+      await mutate((data) => addExpense(data, { date, amountCents: amount, categoryId: String(form.get('categoryId')), note, outsideAccount }));
     } else if (kind === 'income') {
       const allocations = [{ destinationId: String(form.get('destinationId')), amountCents: amount }];
       await mutate((data) => addIncome(data, { date, allocations, fundsMonth: String(form.get('fundsMonth')), note }));
@@ -101,6 +102,9 @@ export const AddScreen = () => {
                 )}
               </Stack>
               <TextField name="note" label="Nota (opcional)" />
+              {kind === 'expense' ? (
+                <FormControlLabel control={<Switch name="outsideAccount" />} label="Fuera de la cuenta (efectivo)" />
+              ) : null}
             </Stack>
           </Collapse>
         </Box>

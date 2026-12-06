@@ -37,7 +37,7 @@ const withTransaction = (data: AppData, tx: Transaction): AppData => {
 
 export const addExpense = (
   data: AppData,
-  input: { date: IsoDate; amountCents: Cents; categoryId: string; note?: string; recurringId?: string },
+  input: { date: IsoDate; amountCents: Cents; categoryId: string; note?: string; recurringId?: string; outsideAccount?: boolean },
 ): AppData => withTransaction(data, { id: newId(), type: 'EXPENSE', ...input });
 
 export const addIncome = (

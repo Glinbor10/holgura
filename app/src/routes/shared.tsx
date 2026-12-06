@@ -157,9 +157,9 @@ export const Ledger = ({ data, transactions, today, action }: LedgerProps) => {
                 <Typography noWrap sx={{ fontWeight: 700 }}>
                   {describeTransaction(data, tx)}
                 </Typography>
-                {tx.note ? (
+                {tx.note || tx.source || tx.outsideAccount ? (
                   <Typography noWrap variant="body2" sx={{ color: 'text.secondary' }}>
-                    {tx.note}
+                    {[tx.outsideAccount ? 'Fuera de la cuenta' : '', tx.note ?? tx.source?.concept ?? ''].filter(Boolean).join(' · ')}
                   </Typography>
                 ) : null}
               </Box>

@@ -1,5 +1,5 @@
 import CloseIcon from '@mui/icons-material/Close';
-import { Alert, Box, Button, IconButton, InputAdornment, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, FormControlLabel, IconButton, InputAdornment, Stack, Switch, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
 import { Form, redirect, useActionData, useNavigate, useParams, type ActionFunctionArgs } from 'react-router-dom';
 import { CategoryPicker } from '../components/CategoryPicker';
@@ -21,6 +21,9 @@ export const editAction = async ({ request, params }: ActionFunctionArgs) => {
     return { error: 'Escribe un importe mayor que 0 y elige una fecha.' };
   }
   const patch: Partial<Transaction> = { date, note };
+  if (form.get('type') === 'EXPENSE') {
+    patch.outsideAccount = form.get('outsideAccount') === 'on' ? true : undefined;
+  }
   if (form.get('categoryId')) {
     patch.categoryId = String(form.get('categoryId'));
   }
@@ -123,6 +126,11 @@ export const EditScreen = () => {
           ) : null}
         </Stack>
         <TextField name="note" label="Nota (opcional)" defaultValue={tx.note ?? ''} />
+        <input type="hidden" name="type" value={tx.type} />
+        {tx.type === 'EXPENSE' ? (
+          <FormControlLabel control={<Switch name="outsideAccount" defaultChecked={tx.outsideAccount === true} />} label="Fuera de la cuenta (efectivo)" />
+        ) : null}
+        {tx.source ? <Alert severity="info">Concepto del banco: {tx.source.concept}</Alert> : null}
 
         <Box sx={{ flex: 1 }} />
         <Box sx={{ pb: `calc(8px + ${INSET_BOTTOM})` }}>
