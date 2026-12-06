@@ -1,8 +1,12 @@
 import { firstTransactionDate } from '../domain/activity';
 import { available, destinationBalance } from '../domain/balances';
+import { fingerprint } from '../domain/bankImport';
+import type { ProposedKind } from '../domain/bankClassify';
+import type { ManualMatch } from '../domain/bankMatching';
 import { buildClosing, canClose, canReopen } from '../domain/closing';
 import { monthOf } from '../domain/dates';
 import { pendingRecurringExpenses, recurringKey } from '../domain/recurring';
+import type { BankMovement } from '../domain/santanderStatement';
 import type {
   Allocation,
   Cents,
@@ -237,5 +241,62 @@ export const setStartingSavings = (data: AppData, amountCents: Cents): AppData =
   return {
     ...data,
     destinations: data.destinations.map((d) => (d.kind === 'SAVINGS' && !d.archived ? { ...d, initialCents: amountCents } : d)),
+  };
+};
+
+const sourceOf = (movement: BankMovement) => ({ bank: 'santander' as const, fingerprint: fingerprint(movement), concept: movement.concept });
+
+const fromBank = (movement: BankMovement, kind: ProposedKind, spendingId: string, savingsId: string | undefined): Transaction => {
+  const base = { id: newId(), date: movement.date, amountCents: Math.abs(movement.amountCents), source: sourceOf(movement) };
+  if (kind === 'EXPENSE') {
+    return { ...base, type: 'EXPENSE' };
+  }
+  if (kind === 'INCOME') {
+    // Whatever the bank received lands in spending; savings moves are separate bank movements.
+    return { ...base, type: 'INCOME', allocations: [{ destinationId: spendingId, amountCents: base.amountCents }] };
+  }
+  if (savingsId === undefined) {
+    throw new Error('MISSING_DESTINATIONS');
+  }
+  return kind === 'TO_SAVINGS'
+    ? { ...base, type: 'TRANSFER', fromDestinationId: spendingId, toDestinationId: savingsId }
+    : { ...base, type: 'TRANSFER', fromDestinationId: savingsId, toDestinationId: spendingId };
+};
+
+/**
+ * Applies a bank import in one step: creates the new movements and merges bank data into manual ones.
+ * It throws before returning anything when something is wrong, so a failed import leaves the data untouched.
+ */
+export const importBankMovements = (
+  data: AppData,
+  input: { create: { movement: BankMovement; kind: ProposedKind }[]; merge: ManualMatch[]; setOpeningCents?: Cents },
+): AppData => {
+  const spending = data.destinations.find((d) => d.kind === 'SPENDING' && !d.archived);
+  const savings = data.destinations.find((d) => d.kind === 'SAVINGS' && !d.archived);
+  if (!spending) {
+    throw new Error('MISSING_DESTINATIONS');
+  }
+  const stored = new Set(data.transactions.flatMap((tx) => (tx.source ? [tx.source.fingerprint] : [])));
+  const created = input.create
+    .filter(({ movement }) => !stored.has(fingerprint(movement)))
+    .map(({ movement, kind }) => fromBank(movement, kind, spending.id, savings?.id));
+  const merged = new Map(
+    input.merge.map(({ movement, transactionId }) => {
+      const current = data.transactions.find((tx) => tx.id === transactionId);
+      if (!current) {
+        throw new Error('NOT_FOUND');
+      }
+      return [transactionId, { ...current, date: movement.date, source: sourceOf(movement) }] as const;
+    }),
+  );
+  [...created, ...merged.values()].forEach((tx) => assertOpen(data, tx.date));
+  input.merge.forEach(({ transactionId }) => assertOpen(data, data.transactions.find((tx) => tx.id === transactionId)!.date));
+  return {
+    ...data,
+    destinations:
+      input.setOpeningCents === undefined
+        ? data.destinations
+        : data.destinations.map((d) => (d.id === spending.id ? { ...d, initialCents: input.setOpeningCents! } : d)),
+    transactions: [...data.transactions.map((tx) => merged.get(tx.id) ?? tx), ...created],
   };
 };
