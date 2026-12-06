@@ -38,6 +38,8 @@ sale de ese fichero; **ningún otro banco está verificado**.
 | `import` (nueva) | Leer el extracto, validarlo, detectar duplicados, proponer clasificación y confirmar |
 | `import-entry` (nueva) | Pantalla Importar con los pasos por banco, y recibir el fichero desde el menú de compartir de Android |
 | `transactions` (modificada) | Un movimiento puede venir de un banco; el original no se pierde y se puede añadir descripción y categoría |
+| `month-closing` (**eliminada**) | Se quita el cierre de mes: no hay meses cerrados ni bloqueados |
+| `monthly-summary` (nueva) | Gasto, entradas y ahorro de cada mes calculados de los movimientos y los saldos importados |
 | `home-and-history` (modificada) | Importar es la acción principal; añadir a mano pasa a secundario (se hace **después** de tener datos reales) |
 
 ## Decisiones ya tomadas (en la conversación)
@@ -55,8 +57,9 @@ sale de ese fichero; **ningún otro banco está verificado**.
    reglas confirmadas se recuerdan para el siguiente fichero.
 2. **Saldo inicial**: si la app no tiene movimientos, se ofrece fijar el saldo inicial de "Gastos" con el saldo
    anterior al primer movimiento; si ya tiene datos, solo se avisa de la diferencia.
-3. **Meses importados**: se quedan sin cerrar; el cierre sigue siendo manual y en orden.
-4. **Bizum entre amigos**: se importan como gasto o ingreso normal; sin tratamiento especial.
+3. **Cierre de mes: se quita** (decisión del usuario del 6/12/2026). El mes se resume solo de las fechas y los traspasos a Ahorro; ver `monthly-summary`.
+4. **Mes que financia (`fundsMonth`)**: propuesta por defecto, que el mes de un ingreso sea el de su fecha, como en el banco, y eliminar `fundsMonth` y la pregunta "¿para qué mes es?". Pendiente de confirmar: es un cambio mayor del dominio.
+5. **Bizum entre amigos**: se importan como gasto o ingreso normal; sin tratamiento especial.
 
 ## Fuera de alcance
 
