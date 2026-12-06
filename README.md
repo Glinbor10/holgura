@@ -72,7 +72,7 @@ El cálculo parte del saldo real de la cuenta, sin cierres ni pasos manuales ent
 
 - **Dinero disponible.** Es el saldo de la cuenta de gastos, que coincide con el del banco una vez importado el extracto.
 - **Ahorro.** El importe ahorrado es el ahorro de partida (lo que ya se tenía al empezar, indicado una sola vez) más los traspasos a ahorro, menos lo que se saca de él. Al importar, las transferencias a la propia cuenta se detectan como ahorro y se pueden corregir una a una.
-- **Efectivo.** Un gasto marcado como "fuera de la cuenta" cuenta en el gasto del mes pero no mueve el saldo, porque nunca salió del banco.
+- **Efectivo.** Un gasto marcado como "fuera de la cuenta" no cuenta en nada: ni en el saldo ni en el gasto del mes ni en las categorías. Lo que cuenta es la retirada del cajero, que el banco trae como un gasto.
 - **Importaciones seguras.** Importar nunca borra lo apuntado a mano: lo une al movimiento del banco si coincide y, si no, lo deja como está. Si falta un extracto y el saldo no encaja, la app lo avisa antes de guardar.
 
 ## Privacidad y seguridad

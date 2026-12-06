@@ -96,7 +96,7 @@ export const AddScreen = () => {
               <TextField name="date" label="Fecha" type="date" defaultValue={today} required fullWidth slotProps={{ inputLabel: { shrink: true } }} />
               <TextField name="note" label="Nota (opcional)" />
               {kind === 'expense' ? (
-                <FormControlLabel control={<Switch name="outsideAccount" />} label="Fuera de la cuenta (efectivo)" />
+                <FormControlLabel control={<Switch name="outsideAccount" />} label="Fuera de la cuenta (efectivo): no cuenta en nada" />
               ) : null}
             </Stack>
           </Collapse>

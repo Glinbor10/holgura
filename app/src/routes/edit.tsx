@@ -113,7 +113,7 @@ export const EditScreen = () => {
         <TextField name="note" label="Nota (opcional)" defaultValue={tx.note ?? ''} />
         <input type="hidden" name="type" value={tx.type} />
         {tx.type === 'EXPENSE' ? (
-          <FormControlLabel control={<Switch name="outsideAccount" defaultChecked={tx.outsideAccount === true} />} label="Fuera de la cuenta (efectivo)" />
+          <FormControlLabel control={<Switch name="outsideAccount" defaultChecked={tx.outsideAccount === true} />} label="Fuera de la cuenta (efectivo): no cuenta en nada" />
         ) : null}
         {tx.source ? <Alert severity="info">Concepto del banco: {tx.source.concept}</Alert> : null}
 

@@ -79,7 +79,7 @@ Antes de dar algo por terminado: `npx tsc -b`, `npm test` y `npm run build` en v
 
 - Los importes son **céntimos enteros**, nunca decimales.
 - El saldo de un destino no se reinicia por mes. "Disponible" es `spendingBalance`: el saldo de Gastos, que debe
-  coincidir con el del banco. Lo `outsideAccount` (efectivo) cuenta como gasto del mes pero no mueve el saldo.
+  coincidir con el del banco. Lo `outsideAccount` (efectivo) no cuenta en nada (ni saldo, ni gasto del mes, ni categorías): la retirada del cajero ya es el gasto.
 - No hay meses cerrados: cualquier movimiento se puede editar. Importar nunca borra lo apuntado a mano.
 - Un export de copia es el mismo JSON que se guarda; importar valida todo antes de tocar los datos.
 

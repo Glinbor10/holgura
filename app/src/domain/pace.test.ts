@@ -1,20 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { dailyPace, dailySpending, daysLeftInMonth, spendingByCategory } from './pace';
+import { dailyPace, daysLeftInMonth, spendingByCategory, spentInMonth } from './pace';
 import { expense, income } from './testFixtures';
 
-describe('dailySpending', () => {
-  it('sums the expenses of each day of the month', () => {
-    const txs = [expense('2026-11-01', 500), expense('2026-11-01', 250), expense('2026-11-30', 1000)];
-    const days = dailySpending('2026-11', txs);
-    expect(days).toHaveLength(30);
-    expect(days[0]).toBe(750);
-    expect(days[29]).toBe(1000);
-    expect(days[1]).toBe(0);
+describe('spentInMonth', () => {
+  it('sums the expenses of the month and ignores other months and incomes', () => {
+    const txs = [
+      expense('2026-11-01', 500),
+      expense('2026-11-30', 1000),
+      expense('2026-10-31', 999),
+      income('2026-11-05', [{ destinationId: 'spending', amountCents: 5000 }]),
+    ];
+    expect(spentInMonth('2026-11', txs)).toBe(1500);
   });
 
-  it('ignores other months and movements that are not expenses', () => {
-    const txs = [expense('2026-10-31', 999), income('2026-11-05', [{ destinationId: 'spending', amountCents: 5000 }])];
-    expect(dailySpending('2026-11', txs).every((cents) => cents === 0)).toBe(true);
+  it('does not count what was paid outside the account (cash)', () => {
+    const cash = { ...expense('2026-11-04', 800), outsideAccount: true };
+    expect(spentInMonth('2026-11', [expense('2026-11-01', 500), cash])).toBe(500);
   });
 });
 
@@ -49,5 +50,10 @@ describe('spendingByCategory', () => {
       { categoryId: 'home', cents: 900 },
       { categoryId: 'food', cents: 500 },
     ]);
+  });
+
+  it('does not count what was paid outside the account (cash)', () => {
+    const cash = { ...expense('2026-11-04', 800), categoryId: 'food', outsideAccount: true };
+    expect(spendingByCategory('2026-11', [cash])).toEqual([]);
   });
 });

@@ -9,6 +9,7 @@ import { deleteTransaction } from '../data/mutations';
 import { mutate } from '../data/store';
 import { monthOf, nextMonth, prevMonth } from '../domain/dates';
 import { formatEuros } from '../domain/money';
+import { spentInMonth } from '../domain/pace';
 import { useRootData } from './root';
 import { Ledger, monthLabel } from './shared';
 
@@ -37,7 +38,7 @@ export const MovementsScreen = () => {
   const fetcher = useFetcher<{ error?: string }>();
   const month = params.get('month') ?? monthOf(today);
   const items = data.transactions.filter((tx) => monthOf(tx.date) === month);
-  const spent = items.filter((tx) => tx.type === 'EXPENSE').reduce((sum, tx) => sum + tx.amountCents, 0);
+  const spent = spentInMonth(month, data.transactions);
   const earned = items.filter((tx) => tx.type === 'INCOME').reduce((sum, tx) => sum + tx.amountCents, 0);
   const confirmDelete = (event: { preventDefault: () => void }) => {
     if (!window.confirm('¿Borrar este movimiento?')) {
