@@ -38,7 +38,7 @@ Todos los datos se almacenan exclusivamente en el dispositivo.
 | Función | Descripción |
 |---|---|
 | Dinero disponible | Importe disponible del mes y gasto diario recomendado, con una gráfica interactiva de su evolución. |
-| Importar del banco | Carga el Excel que se descarga de la app del banco, sin apuntar nada a mano. Detecta lo ya importado, no duplica y avisa si el saldo no cuadra. Por ahora solo Santander. |
+| Importar del banco | Carga el Excel que se descarga de la app del banco, sin apuntar nada a mano, también compartiéndolo directamente a Holgura. Detecta lo ya importado, no duplica y avisa si el saldo no cuadra. Por ahora solo Santander. |
 | Gastos e ingresos a mano | Para el efectivo y lo que no pasa por el banco, con teclado numérico propio y categorías con icono. Un gasto a mano se une al del banco si coincide. |
 | Gastos fijos | Generación automática de pagos recurrentes (alquiler, suscripciones, etc.) el día indicado, con posibilidad de pausarlos. |
 | Ahorro | Traspasos a ahorro detectados al importar, histórico mensual y total acumulado. |

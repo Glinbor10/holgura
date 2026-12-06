@@ -16,17 +16,17 @@ import {
   Typography,
 } from '@mui/material';
 import { useState } from 'react';
-import { useRevalidator } from 'react-router-dom';
+import { useLoaderData, useRevalidator } from 'react-router-dom';
 import { errorMessage } from '../data/errors';
 import { importBankMovements } from '../data/mutations';
 import { mutate } from '../data/store';
-import { readXlsxRows } from '../data/xlsx';
+import { takeSharedFiles } from '../data/sharedFiles';
+import { readStatementFiles, type LoadedStatements } from '../data/statementFiles';
 import { destinationBalance } from '../domain/balances';
 import { classifyMovement, type ProposedKind } from '../domain/bankClassify';
 import { fingerprint } from '../domain/bankImport';
 import { formatEuros } from '../domain/money';
 import { buildImportPlan } from '../domain/importPlan';
-import { parseSantanderStatement, type BankMovement } from '../domain/santanderStatement';
 import { useRootData } from './root';
 
 const SANTANDER_HELP = 'https://www.bancosantander.es/faqs/particulares/operativa-banca-digital/como-consultar-descargar-movimientos-cuenta';
@@ -38,16 +38,15 @@ const KIND_LABELS: Record<ProposedKind, string> = {
   FROM_SAVINGS: 'Desde Ahorro',
 };
 
-const FILE_ERRORS = {
-  NOT_SANTANDER: 'no parece un extracto de Santander',
-  INVALID_ROW: 'tiene filas que no se pueden leer',
-  NOT_XLSX: 'no se puede abrir como Excel (.xlsx)',
-};
-
-interface Loaded {
-  batches: BankMovement[][];
-  holder: string | undefined;
+interface Initial {
+  /** Changes with every share, so the screen starts over when Android hands the app new files. */
+  id: number;
+  loaded: LoadedStatements | null;
+  problems: string[];
 }
+
+/** Files shared from another app (the share menu) arrive here already read; without any, the screen starts empty. */
+export const importLoader = async (): Promise<Initial> => ({ id: Date.now(), ...(await readStatementFiles(await takeSharedFiles())) });
 
 const shortDate = (date: string): string => `${date.slice(8)}/${date.slice(5, 7)}/${date.slice(2, 4)}`;
 
@@ -55,7 +54,7 @@ const SANTANDER_STEPS = [
   'Abre la app de Santander y entra en tu cuenta.',
   'Filtra los movimientos por fechas con la lupa.',
   'Pulsa la flecha de descarga y elige Excel.',
-  'Cuando salga el menú de compartir, guárdalo (por ejemplo en Descargas) y vuelve aquí.',
+  'Cuando salga el menú de compartir, elige Holgura. Si no aparece, guárdalo (por ejemplo en Descargas) y elígelo desde aquí.',
 ];
 
 const BankHelp = () => (
@@ -92,42 +91,32 @@ const BankHelp = () => (
 );
 
 export const ImportScreen = () => {
+  const initial = useLoaderData() as Initial;
+  return <ImportForm key={initial.id} initial={initial} />;
+};
+
+const ImportForm = ({ initial }: { initial: Initial }) => {
   const { data } = useRootData();
   const revalidator = useRevalidator();
-  const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const [loaded, setLoaded] = useState<LoadedStatements | null>(initial.loaded);
   const [kinds, setKinds] = useState<Record<string, ProposedKind>>({});
   const [mergeOff, setMergeOff] = useState<string[]>([]);
   const [seedOpening, setSeedOpening] = useState(true);
   const [acceptGap, setAcceptGap] = useState(false);
-  const [problems, setProblems] = useState<string[]>([]);
+  const [problems, setProblems] = useState<string[]>(initial.problems);
   const [done, setDone] = useState<string | null>(null);
 
   const choose = async (files: FileList | null) => {
     if (!files || files.length === 0) {
       return;
     }
-    const found: string[] = [];
-    const batches: BankMovement[][] = [];
-    let holder: string | undefined;
-    for (const file of Array.from(files)) {
-      const rows = await readXlsxRows(new Uint8Array(await file.arrayBuffer()));
-      const result = parseSantanderStatement(rows ?? []);
-      if (rows === null) {
-        found.push(`${file.name}: ${FILE_ERRORS.NOT_XLSX}`);
-      } else if (!result.ok) {
-        found.push(`${file.name}: ${FILE_ERRORS[result.error]}`);
-      } else {
-        batches.push(result.movements);
-        holder ??= result.holder;
-      }
-    }
+    const result = await readStatementFiles(Array.from(files));
     setDone(null);
-    setProblems(found);
+    setProblems(result.problems);
     setKinds({});
     setMergeOff([]);
     setAcceptGap(false);
-    // One bad file rejects the whole batch: nothing is imported from a half-read set.
-    setLoaded(found.length === 0 ? { batches, holder } : null);
+    setLoaded(result.loaded);
   };
 
   const plan = loaded ? buildImportPlan(loaded.batches, loaded.holder, data) : null;

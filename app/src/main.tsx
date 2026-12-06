@@ -5,6 +5,7 @@ import { CssBaseline, ThemeProvider } from '@mui/material';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router-dom';
+import { onSharedFiles } from './data/sharedFiles';
 import { router } from './router';
 import { theme } from './theme';
 
@@ -20,6 +21,9 @@ if (Capacitor.isNativePlatform()) {
     }
   });
 }
+
+// A statement shared from the bank app opens the import summary. The changing query makes the loader run again.
+onSharedFiles(() => void router.navigate(`/import?shared=${Date.now()}`));
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
