@@ -10,11 +10,13 @@ Los tests usan un fichero **inventado** con el formato real; nunca datos del usu
 - [ ] 2.1 `santanderStatement`: texto de importe y fecha a céntimos e ISO
 - [ ] 2.2 Cadena de saldos y saldo anterior al primer movimiento
 - [ ] 2.3 Huella de duplicados y fusión de lotes
+- [ ] 2.5 Emparejar movimientos manuales con los del banco (mismo importe, fecha igual o cercana)
 - [ ] 2.4 Propuesta de clasificación (gasto, ingreso, nómina, traspaso a Ahorro)
 
 ## 3. Datos (`src/data`)
 - [ ] 3.1 Lector del `.xlsx` (zip + XML); verificar con Context7 si se usa librería
 - [ ] 3.2 Campo de origen en `Transaction` y validación en la copia de seguridad (campo opcional, sin subir `schemaVersion`)
+- [ ] 3.4 Campo "fuera de la cuenta" (efectivo) y su exclusión del saldo, en `Transaction` y en la copia de seguridad
 - [ ] 3.3 Guardado atómico del lote
 
 ## 4. Pantallas

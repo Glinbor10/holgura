@@ -96,3 +96,33 @@ del último movimiento importado, sin cambiar nada.
 - GIVEN una app sin movimientos
 - WHEN se confirma el lote
 - THEN el saldo de Gastos tras el último movimiento coincide con el `Saldo` del extracto
+
+### Requirement: Movimientos manuales anteriores
+Importar NUNCA DEBE borrar movimientos manuales por su cuenta. Al importar, el sistema DEBE buscar entre los
+movimientos manuales del rango los que coincidan con uno del banco (mismo importe y fecha igual o muy cercana)
+y proponer **fusionarlos**: queda un solo movimiento, con los datos del banco y la descripción y categoría que
+puso el usuario. Los manuales sin pareja DEBEN quedarse como están y mostrarse en el resumen para que el
+usuario elija conservarlos o borrarlos.
+
+#### Scenario: Gasto apuntado a mano que luego sale en el banco
+- GIVEN un gasto manual de 12,50 € el 3 de diciembre con la categoría "Comida"
+- WHEN se importa diciembre y el banco trae un cargo de 12,50 € el 3 o 4 de diciembre
+- THEN se propone fusionarlos
+- AND al confirmar queda un solo gasto, con la categoría "Comida" y el concepto del banco
+
+#### Scenario: Manual sin pareja
+- GIVEN un gasto manual de 5,00 € que no aparece en el banco
+- WHEN se importa el mes
+- THEN el gasto manual sigue existiendo tras la importación
+- AND el resumen lo muestra como "sin pareja en el banco"
+
+### Requirement: Efectivo y movimientos fuera de la cuenta
+Un movimiento DEBE poder marcarse como **fuera de la cuenta** (por ejemplo, pagado en efectivo). Esos
+movimientos NO cuentan para el saldo de Gastos, no se fusionan con el banco y no se ofrecen para borrar al
+importar, pero sí aparecen en el resumen del mes.
+
+#### Scenario: Gasto en efectivo
+- GIVEN un gasto de 8,00 € marcado como efectivo en diciembre
+- WHEN se importa diciembre
+- THEN el gasto sigue ahí
+- AND el saldo de Gastos sigue coincidiendo con el del banco
