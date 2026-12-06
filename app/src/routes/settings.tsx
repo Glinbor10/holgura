@@ -177,6 +177,7 @@ export const SettingsScreen = () => {
       {fetcher.data?.error ? <Alert severity="error">{fetcher.data.error}</Alert> : null}
 
       <Group>
+        <LinkRow to="/import" title="Importar del banco" detail="Carga el extracto de Santander sin apuntar nada a mano" />
         <LinkRow to="/recurring" title="Gastos fijos" detail="Alquiler, suscripciones y pagos que se repiten" />
         <LinkRow to="/close" title="Cierre de mes" detail="Decide qué pasa con lo que sobra o falta" />
         <GroupRow>
