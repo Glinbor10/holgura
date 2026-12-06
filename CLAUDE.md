@@ -106,7 +106,8 @@ Antes de dar algo por terminado: `npx tsc -b`, `npm test` y `npm run build` en v
   contraseñas, ni las muestres en el chat.
 - El APK se compila en GitHub Actions (workflow `Release`). La máquina del usuario tiene el SDK en
   `AppData\Local\Android\Sdk` con `adb`, emulador e imagen de Android 35. Para probar en emulador:
-  `bash scripts/android/run.sh` (y `stop.sh` al terminar; el emulador es `holgura_api35`, ver `docs/DESARROLLO.md`).
+  F5 en VS Code ("Holgura Android (emulador)"), o `bash scripts/android/run.sh` y `stop.sh` al terminar (el
+  emulador es `holgura_api35`, ver `docs/DESARROLLO.md`).
 
 ## Git
 

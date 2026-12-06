@@ -30,8 +30,15 @@ la interfaz, y por eso se prueban fácilmente.
 
 ## Probar en un emulador de Android
 
+En VS Code: **F5** con la configuración "Holgura Android (emulador)". Crea el emulador `holgura_api35` si falta, lo
+arranca, compila, instala y abre la app, y muestra sus logs (también los `console.log` de la web). Al **detener la
+depuración** se cierra el emulador. Está en `.vscode/launch.json` y `.vscode/tasks.json`.
+
+Las mismas piezas, sin VS Code:
+
 ```bash
-bash scripts/android/run.sh    # crea el emulador holgura_api35 si falta, lo arranca, compila, instala y abre la app
+bash scripts/android/run.sh    # crea el emulador si falta, lo arranca, compila, instala y abre la app
+node scripts/android/logs.mjs  # logs de la app (Ctrl+C para salir)
 bash scripts/android/stop.sh   # cierra solo el emulador de Holgura
 ```
 
