@@ -58,7 +58,7 @@ sale de ese fichero; **ningún otro banco está verificado**.
 2. **Saldo inicial**: si la app no tiene movimientos, se ofrece fijar el saldo inicial de "Gastos" con el saldo
    anterior al primer movimiento; si ya tiene datos, solo se avisa de la diferencia.
 3. **Cierre de mes: se quita** (decisión del usuario del 6/12/2026). El mes se resume solo de las fechas y los traspasos a Ahorro; ver `monthly-summary`.
-4. **Mes que financia (`fundsMonth`)**: propuesta por defecto, que el mes de un ingreso sea el de su fecha, como en el banco, y eliminar `fundsMonth` y la pregunta "¿para qué mes es?". Pendiente de confirmar: es un cambio mayor del dominio.
+4. **Mes que financia (`fundsMonth`): se elimina** (decisión del usuario del 6/12/2026). El mes de un ingreso es el de su fecha, como en el banco, y desaparece la pregunta "¿para qué mes es?". Lo que queda de la nómina se ve con el **saldo actual** de Gastos, que coincide con el del banco.
 5. **Bizum entre amigos**: se importan como gasto o ingreso normal; sin tratamiento especial.
 
 ## Fuera de alcance
