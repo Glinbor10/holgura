@@ -126,3 +126,4 @@ importar, pero sí aparecen en el resumen del mes.
 - WHEN se importa diciembre
 - THEN el gasto sigue ahí
 - AND el saldo de Gastos sigue coincidiendo con el del banco
+- AND el gasto de diciembre no incluye esos 8,00 €

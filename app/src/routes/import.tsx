@@ -156,7 +156,7 @@ export const ImportScreen = () => {
   const matches = plan !== null && appBalance !== undefined && appBalance === plan.lastBalanceCents;
 
   const nothingToDo = create.length === 0 && merge.length === 0;
-  const blocked = plan !== null && (plan.blockedMonths.length > 0 || (plan.chainBreaks.length > 0 && !acceptGap) || simulation?.error !== undefined);
+  const blocked = plan !== null && ((plan.chainBreaks.length > 0 && !acceptGap) || simulation?.error !== undefined);
 
   const confirm = async () => {
     try {
@@ -220,9 +220,6 @@ export const ImportScreen = () => {
             ) : null}
           </Box>
 
-          {plan.blockedMonths.length > 0 ? (
-            <Alert severity="error">Hay meses ya cerrados ({plan.blockedMonths.join(', ')}). Reábrelos antes de importar.</Alert>
-          ) : null}
           {simulation?.error ? <Alert severity="error">{simulation.error}</Alert> : null}
           {plan.chainBreaks.length > 0 ? (
             <Alert severity="warning">

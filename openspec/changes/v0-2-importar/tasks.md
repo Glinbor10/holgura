@@ -25,10 +25,10 @@ Los tests usan un fichero **inventado** con el formato real; nunca datos del usu
 - [x] 4.3 Editar descripción y categoría de un movimiento importado (verificado en navegador)
 
 ## 4b. Quitar el cierre de mes y `fundsMonth`
-- [ ] 4b.1 Resumen mensual calculado de movimientos y traspasos (`monthly-summary`), con tests
-- [ ] 4b.2 Quitar `closing.ts`, la pantalla de cierre, el arrastre y el bloqueo de meses cerrados
-- [ ] 4b.3 Quitar `fundsMonth`, la pregunta de la pantalla de nómina y su uso en `balances`, `mutations` y las rutas
-- [ ] 4b.4 Importar copias antiguas con cierres: se ignoran sin error
+- [x] 4b.1 Resumen mensual calculado de movimientos y traspasos (`monthly-summary`), con tests
+- [x] 4b.2 Quitar `closing.ts`, la pantalla de cierre, el arrastre y el bloqueo de meses cerrados
+- [x] 4b.3 Quitar la pantalla de nómina, sus ajustes, `fundsMonth` y su uso en `balances`, `mutations` y las rutas
+- [x] 4b.4 Importar copias antiguas con cierres: se ignoran sin error
 
 ## 5. Verificación en móvil real (sin verificar hasta hacerla)
 - [ ] 5.0 Abrir el enlace de ayuda de Santander desde la app sin permiso `INTERNET` (sin verificar)

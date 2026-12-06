@@ -27,9 +27,6 @@ export const editAction = async ({ request, params }: ActionFunctionArgs) => {
   if (form.get('categoryId')) {
     patch.categoryId = String(form.get('categoryId'));
   }
-  if (form.get('fundsMonth')) {
-    patch.fundsMonth = String(form.get('fundsMonth'));
-  }
   if (amount !== undefined) {
     patch.amountCents = amount;
     if (form.get('singleDestinationId')) {
@@ -112,23 +109,11 @@ export const EditScreen = () => {
           </Box>
         ) : null}
 
-        <Stack direction="row" spacing={1.5}>
-          <TextField name="date" label="Fecha" type="date" defaultValue={tx.date} required fullWidth slotProps={{ inputLabel: { shrink: true } }} />
-          {tx.type === 'INCOME' ? (
-            <TextField
-              name="fundsMonth"
-              label="Mes que financia"
-              type="month"
-              defaultValue={tx.fundsMonth ?? tx.date.slice(0, 7)}
-              fullWidth
-              slotProps={{ inputLabel: { shrink: true } }}
-            />
-          ) : null}
-        </Stack>
+        <TextField name="date" label="Fecha" type="date" defaultValue={tx.date} required fullWidth slotProps={{ inputLabel: { shrink: true } }} />
         <TextField name="note" label="Nota (opcional)" defaultValue={tx.note ?? ''} />
         <input type="hidden" name="type" value={tx.type} />
         {tx.type === 'EXPENSE' ? (
-          <FormControlLabel control={<Switch name="outsideAccount" defaultChecked={tx.outsideAccount === true} />} label="Fuera de la cuenta (efectivo)" />
+          <FormControlLabel control={<Switch name="outsideAccount" defaultChecked={tx.outsideAccount === true} />} label="Fuera de la cuenta (efectivo): no cuenta en nada" />
         ) : null}
         {tx.source ? <Alert severity="info">Concepto del banco: {tx.source.concept}</Alert> : null}
 

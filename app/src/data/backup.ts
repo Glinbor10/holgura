@@ -18,7 +18,6 @@ const everyObject =(value: unknown, check: (item: Json) => boolean): boolean =>
   Array.isArray(value) && value.every((item) => isObject(item) && typeof item.id !== 'undefined' && check(item));
 
 const isValidFormat = (data: Json): boolean => {
-  const template = data.payrollTemplate;
   return (
     everyObject(data.destinations, (d) => (d.kind === 'SPENDING' || d.kind === 'SAVINGS') && isCents(d.initialCents)) &&
     everyObject(data.categories, (c) => typeof c.name === 'string') &&
@@ -28,7 +27,6 @@ const isValidFormat = (data: Json): boolean => {
         ['INCOME', 'EXPENSE', 'TRANSFER'].includes(String(tx.type)) &&
         isDate(tx.date) &&
         isCents(tx.amountCents) &&
-        (tx.fundsMonth === undefined || isMonth(tx.fundsMonth)) &&
         (tx.source === undefined || isSource(tx.source)) &&
         (tx.outsideAccount === undefined || typeof tx.outsideAccount === 'boolean') &&
         (tx.allocations === undefined ||
@@ -37,16 +35,21 @@ const isValidFormat = (data: Json): boolean => {
     everyObject(
       data.recurring,
       (r) => isCents(r.amountCents) && Number.isInteger(r.dayOfMonth) && isMonth(r.startMonth),
-    ) &&
-    Array.isArray(data.closings) &&
-    data.closings.every((c) => isObject(c) && isMonth(c.month) && isCents(c.carryOutCents)) &&
-    isObject(template) &&
-    Array.isArray(template.lines)
+    )
   );
 };
 
 export const serializeBackup = (data: AppData, today: string): string =>
   JSON.stringify({ ...data, lastExportAt: today }, null, 2);
+
+/** Older backups carry month closings, a payroll template and `fundsMonth`, which the app no longer has. */
+const withoutRetired = (parsed: Json): AppData => {
+  const { closings: _closings, payrollTemplate: _template, transactions, ...rest } = parsed;
+  return {
+    ...rest,
+    transactions: (transactions as Json[]).map(({ fundsMonth: _fundsMonth, ...tx }) => tx),
+  } as unknown as AppData;
+};
 
 /** Validates a backup file without touching any stored data. */
 export const parseBackup = (text: string): BackupResult => {
@@ -62,5 +65,5 @@ export const parseBackup = (text: string): BackupResult => {
   if ((parsed.schemaVersion as number) > CURRENT_SCHEMA_VERSION) {
     return { ok: false, error: 'UNSUPPORTED_VERSION' };
   }
-  return isValidFormat(parsed) ? { ok: true, data: parsed as unknown as AppData } : { ok: false, error: 'INVALID_FORMAT' };
+  return isValidFormat(parsed) ? { ok: true, data: withoutRetired(parsed) } : { ok: false, error: 'INVALID_FORMAT' };
 };

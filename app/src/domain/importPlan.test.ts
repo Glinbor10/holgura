@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { fingerprint } from './bankImport';
 import { buildImportPlan } from './importPlan';
 import type { BankMovement } from './santanderStatement';
-import type { MonthClosing, Transaction } from './types';
+import type { Transaction } from './types';
 
 const move = (date: string, concept: string, amountCents: number, balanceCents: number): BankMovement => ({ date, concept, amountCents, balanceCents });
 
@@ -10,7 +10,7 @@ const SHOP = move('2026-08-02', 'COMPRA TIENDA', -2000, 22000);
 const PAY = move('2026-08-03', 'TRANSFERENCIA DE EMPRESA SL, .', 150000, 172000);
 const OWN = move('2026-08-04', 'TRANSFERENCIA INMEDIATA A FAVOR DE Ana Garcia Lopez CONCEPTO ahorro', -100000, 72000);
 const HOLDER = 'GARCIA LOPEZ ANA';
-const EMPTY = { transactions: [] as Transaction[], closings: [] as MonthClosing[] };
+const EMPTY = { transactions: [] as Transaction[] };
 
 describe('buildImportPlan', () => {
   it('proposes a kind for every new movement and reports the opening balance', () => {
@@ -58,12 +58,6 @@ describe('buildImportPlan', () => {
     const plan = buildImportPlan([[SHOP, PAY], [later]], HOLDER, EMPTY);
     expect(plan.chainBreaks).toEqual([2]);
     expect(plan.chainBreakDates).toEqual(['2026-10-01']);
-  });
-
-  it('blocks months that are already closed', () => {
-    const closed: MonthClosing = { month: '2026-08', action: 'CARRY', carryOutCents: 0 };
-    const plan = buildImportPlan([[SHOP, PAY]], HOLDER, { ...EMPTY, closings: [closed] });
-    expect(plan.blockedMonths).toEqual(['2026-08']);
   });
 
   it('reports the last balance of the bank so the app can compare it with its own', () => {

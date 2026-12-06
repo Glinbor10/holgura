@@ -2,8 +2,6 @@ import type {
   Category,
   Destination,
   IsoDate,
-  MonthClosing,
-  PayrollTemplate,
   RecurringExpense,
   Transaction,
 } from '../domain/types';
@@ -16,9 +14,7 @@ export interface AppData {
   destinations: Destination[];
   categories: Category[];
   transactions: Transaction[];
-  payrollTemplate: PayrollTemplate;
   recurring: RecurringExpense[];
-  closings: MonthClosing[];
   /** Recurring occurrences ("id|month") the user deleted, so they are not generated again. */
   skippedRecurring?: string[];
   lastExportAt?: IsoDate;
@@ -37,9 +33,7 @@ export const createInitialData = (): AppData => ({
   ],
   categories: DEFAULT_CATEGORIES.map((name) => ({ id: `cat-${name.toLowerCase()}`, name, archived: false })),
   transactions: [],
-  payrollTemplate: { lines: [], remainderDestinationId: SPENDING_ID, fundsNextMonth: true },
   recurring: [],
-  closings: [],
 });
 
 /** Persistence port: one implementation per platform (SQLite on Android, localStorage on web). */

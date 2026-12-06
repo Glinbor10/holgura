@@ -37,7 +37,7 @@ interface Tab {
 const TABS: Tab[] = [
   { path: '/', also: ['/history'], label: 'Inicio', icon: <HomeIcon /> },
   { path: '/movements', label: 'Movimientos', icon: <ListAltIcon /> },
-  { path: '/settings', also: ['/recurring', '/close'], label: 'Configuración', icon: <SettingsBrushIcon /> },
+  { path: '/settings', also: ['/recurring'], label: 'Configuración', icon: <SettingsBrushIcon /> },
 ];
 
 const MENU_ITEMS = [
@@ -75,7 +75,7 @@ export const Layout = () => {
   const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const activeIndex = TABS.findIndex((tab) => pathname === tab.path || (tab.also ?? []).includes(pathname));
-  const hideDock = pathname === '/add' || pathname === '/payroll' || pathname.startsWith('/edit/');
+  const hideDock = pathname === '/add' || pathname.startsWith('/edit/');
   return (
     <Box sx={{ minHeight: '100dvh', pb: hideDock ? 0 : `calc(120px + ${INSET_BOTTOM})`, pt: INSET_TOP }}>
       <Container maxWidth="sm" sx={{ py: 2 }}>

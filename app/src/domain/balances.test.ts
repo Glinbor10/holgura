@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { allowance, available, destinationBalance } from './balances';
+import { destinationBalance, spendingBalance, spendingBalanceByDay } from './balances';
 import { SAVINGS, SPENDING, expense, income, transfer } from './testFixtures';
-import type { MonthClosing } from './types';
 
 const destinations = [SPENDING, SAVINGS];
 
@@ -22,41 +21,49 @@ describe('destinationBalance', () => {
   });
 });
 
-describe('allowance and available', () => {
-  const octPayroll = income('2026-10-28', [{ destinationId: 'spending', amountCents: 100000 }], '2026-11');
-  const novPayroll = income('2026-11-28', [{ destinationId: 'spending', amountCents: 120000 }], '2026-12');
-
-  it('lets a payroll of day 28 fund the following month', () => {
-    const txs = [octPayroll, novPayroll, expense('2026-11-10', 90000), expense('2026-12-03', 30000)];
-    expect(available('2026-11', destinations, txs, [])).toBe(10000);
-    expect(available('2026-12', destinations, txs, [])).toBe(90000);
+describe('spendingBalance', () => {
+  it('is what is left in the spending destination, whatever the month', () => {
+    const txs = [
+      income('2026-10-28', [{ destinationId: 'spending', amountCents: 100000 }]),
+      expense('2026-11-10', 30000),
+      transfer('2026-11-15', 5000, 'spending', 'savings'),
+    ];
+    expect(spendingBalance(destinations, txs)).toBe(65000);
   });
 
-  it('only counts the spending part of a split income', () => {
-    const split = income(
-      '2026-11-28',
-      [
-        { destinationId: 'savings', amountCents: 30000 },
-        { destinationId: 'spending', amountCents: 120000 },
-      ],
-      '2026-12',
-    );
-    expect(allowance('2026-12', destinations, [split], [])).toBe(120000);
+  it('adds the initial balance', () => {
+    expect(spendingBalance([{ ...SPENDING, initialCents: 1200 }, SAVINGS], [expense('2026-11-10', 200)])).toBe(1000);
   });
 
-  it('ignores transfers when computing available', () => {
-    const txs = [octPayroll, transfer('2026-11-15', 5000, 'spending', 'savings')];
-    expect(available('2026-11', destinations, txs, [])).toBe(100000);
+  it('does not count savings', () => {
+    expect(spendingBalance(destinations, [income('2026-11-28', [{ destinationId: 'savings', amountCents: 9000 }])])).toBe(0);
+  });
+});
+
+describe('spendingBalanceByDay', () => {
+  it('starts from what was left before the month and follows each day', () => {
+    const txs = [
+      income('2026-10-28', [{ destinationId: 'spending', amountCents: 100000 }]),
+      expense('2026-11-01', 5000),
+      expense('2026-11-03', 2000),
+    ];
+    const series = spendingBalanceByDay('2026-11', destinations, txs);
+    expect(series).toHaveLength(30);
+    expect(series.slice(0, 4)).toEqual([95000, 95000, 93000, 93000]);
+    expect(series[29]).toBe(93000);
   });
 
-  it('adds the carry-out of the previous closing', () => {
-    const closing: MonthClosing = { month: '2026-11', action: 'CARRY', carryOutCents: 8500 };
-    expect(allowance('2026-12', destinations, [novPayroll], [closing])).toBe(120000 + 8500);
+  it('follows incomes and transfers to savings too', () => {
+    const txs = [
+      income('2026-11-02', [{ destinationId: 'spending', amountCents: 150000 }]),
+      transfer('2026-11-03', 100000, 'spending', 'savings'),
+    ];
+    expect(spendingBalanceByDay('2026-11', destinations, txs).slice(0, 3)).toEqual([0, 150000, 50000]);
   });
 
-  it('funds the month of the income date when fundsMonth is missing', () => {
-    const txs = [income('2026-11-03', [{ destinationId: 'spending', amountCents: 5000 }])];
-    expect(allowance('2026-11', destinations, txs, [])).toBe(5000);
+  it('does not move with cash spending', () => {
+    const cash = { ...expense('2026-11-02', 800), outsideAccount: true };
+    expect(spendingBalanceByDay('2026-11', destinations, [cash])[5]).toBe(0);
   });
 });
 
@@ -66,10 +73,5 @@ describe('movements outside the account (cash)', () => {
   it('do not change the spending balance, which has to match the bank', () => {
     const txs = [income('2026-12-01', [{ destinationId: 'spending', amountCents: 10000 }]), cash];
     expect(destinationBalance(SPENDING, txs)).toBe(10000);
-  });
-
-  it('still count as spending in the month', () => {
-    const txs = [income('2026-12-01', [{ destinationId: 'spending', amountCents: 10000 }]), cash];
-    expect(available('2026-12', destinations, txs, [])).toBe(9200);
   });
 });

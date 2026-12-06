@@ -1,16 +1,13 @@
 import { lastDayOfMonth, monthOf } from './dates';
 import type { Cents, IsoDate, Month, Transaction } from './types';
 
-/** Expenses per day of the month; index 0 is day 1. */
-export const dailySpending = (month: Month, transactions: Transaction[]): Cents[] => {
-  const days: Cents[] = Array(Number(lastDayOfMonth(month).slice(8))).fill(0);
-  for (const tx of transactions) {
-    if (tx.type === 'EXPENSE' && monthOf(tx.date) === month) {
-      days[Number(tx.date.slice(8)) - 1] += tx.amountCents;
-    }
-  }
-  return days;
-};
+/** Cash and the like (paid outside the account) is not counted as spending anywhere. */
+const countsAsSpending = (tx: Transaction, month: Month): boolean =>
+  tx.type === 'EXPENSE' && !tx.outsideAccount && monthOf(tx.date) === month;
+
+/** Total spent in a month. */
+export const spentInMonth = (month: Month, transactions: Transaction[]): Cents =>
+  transactions.filter((tx) => countsAsSpending(tx, month)).reduce((sum, tx) => sum + tx.amountCents, 0);
 
 /** Days left in the month, counting today. */
 export const daysLeftInMonth = (today: IsoDate): number =>
@@ -20,12 +17,6 @@ export const daysLeftInMonth = (today: IsoDate): number =>
 export const dailyPace = (leftCents: Cents, today: IsoDate): Cents =>
   leftCents > 0 ? Math.floor(leftCents / daysLeftInMonth(today)) : 0;
 
-/** Money still available at the end of each day of the month, starting from the month allowance. */
-export const availableByDay = (month: Month, allowanceCents: Cents, transactions: Transaction[]): Cents[] => {
-  let left = allowanceCents;
-  return dailySpending(month, transactions).map((spent) => (left -= spent));
-};
-
 /** Expenses of the month grouped by category, biggest first. */
 export const spendingByCategory = (
   month: Month,
@@ -33,7 +24,7 @@ export const spendingByCategory = (
 ): { categoryId: string; cents: Cents }[] => {
   const totals = new Map<string, Cents>();
   for (const tx of transactions) {
-    if (tx.type === 'EXPENSE' && monthOf(tx.date) === month) {
+    if (countsAsSpending(tx, month)) {
       const key = tx.categoryId ?? '';
       totals.set(key, (totals.get(key) ?? 0) + tx.amountCents);
     }

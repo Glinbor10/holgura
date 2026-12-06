@@ -19,13 +19,17 @@ Funciona sin conexión, sin cuentas y sin servidores. La aplicación no dispone 
 
 <br>
 
-<img src="docs/screenshots/hero.png" width="760" alt="Holgura en tres pantallas: el menú para añadir un gasto o un ingreso, el inicio con el dinero disponible y el registro de la nómina">
+<p align="center">
+  <img src="docs/screenshots/menu-oscuro.png" width="240" alt="Menú para añadir un gasto (borde rojo) o un ingreso (borde verde)">
+  <img src="docs/screenshots/inicio-oscuro.png" width="240" alt="Inicio con el dinero disponible, el botón para importar del banco y el ahorro">
+  <img src="docs/screenshots/import-4-importar-fusion.png" width="240" alt="Resumen de una importación: movimientos nuevos, fusionados con lo apuntado a mano y ya importados">
+</p>
 
 </div>
 
 ## Descripción
 
-Holgura responde a una pregunta concreta: cuánto dinero queda disponible este mes una vez descontados los gastos y atendidos el ahorro y los gastos fijos. Para ello registra la nómina, los gastos y los ingresos ocasionales, y presenta el importe disponible junto con el ritmo de gasto diario que permite llegar a fin de mes.
+Holgura responde a una pregunta concreta: cuánto dinero queda disponible este mes una vez descontados los gastos y atendidos el ahorro y los gastos fijos. Para ello importa el extracto de Santander (o se apuntan a mano los gastos en efectivo y los imprevistos) y presenta el importe disponible junto con el ritmo de gasto diario que permite llegar a fin de mes.
 
 Todos los datos se almacenan exclusivamente en el dispositivo.
 
@@ -34,11 +38,10 @@ Todos los datos se almacenan exclusivamente en el dispositivo.
 | Función | Descripción |
 |---|---|
 | Dinero disponible | Importe disponible del mes y gasto diario recomendado, con una gráfica interactiva de su evolución. |
-| Registro de la nómina | Un único paso al cobrar. Se indica el mes al que corresponde y se aparta automáticamente la parte destinada al ahorro. |
-| Gastos e ingresos | Entrada de importes mediante teclado numérico propio y categorías identificadas con icono. |
+| Importar del banco | Carga el Excel que se descarga de la app del banco, sin apuntar nada a mano. Detecta lo ya importado, no duplica y avisa si el saldo no cuadra. Por ahora solo Santander. |
+| Gastos e ingresos a mano | Para el efectivo y lo que no pasa por el banco, con teclado numérico propio y categorías con icono. Un gasto a mano se une al del banco si coincide. |
 | Gastos fijos | Generación automática de pagos recurrentes (alquiler, suscripciones, etc.) el día indicado, con posibilidad de pausarlos. |
-| Cierre de mes | Al finalizar el mes se decide el destino del sobrante, o la forma de cubrir un déficit. |
-| Ahorro | Histórico mensual y total acumulado. |
+| Ahorro | Traspasos a ahorro detectados al importar, histórico mensual y total acumulado. |
 | Copia de seguridad | Exportación e importación de los datos en un fichero que el usuario conserva donde prefiera. |
 | Apariencia | Modo claro y modo oscuro, según la configuración del dispositivo. |
 
@@ -52,30 +55,25 @@ Todos los datos se almacenan exclusivamente en el dispositivo.
 <summary>Más capturas</summary>
 <br>
 <p align="center">
-  <img src="docs/screenshots/menu-oscuro.png" width="220" alt="Menú para añadir un gasto (borde rojo) o un ingreso (borde verde)">
+  <img src="docs/screenshots/import-2-importar-pasos.png" width="220" alt="Importar del banco: pasos para descargar el extracto de Santander">
   <img src="docs/screenshots/movimientos-oscuro.png" width="220" alt="Movimientos del mes agrupados por día">
   <img src="docs/screenshots/ahorro-oscuro.png" width="220" alt="Histórico de ahorro mensual">
 </p>
 <p align="center">
+  <img src="docs/screenshots/gasto-oscuro.png" width="220" alt="Nuevo gasto con teclado numérico y categorías">
   <img src="docs/screenshots/fijos-oscuro.png" width="220" alt="Gastos fijos con interruptor para pausarlos">
-  <img src="docs/screenshots/ajustes-oscuro.png" width="220" alt="Configuración: nómina, categorías, gastos fijos y copia de seguridad">
-  <img src="docs/screenshots/inicio-claro.png" width="220" alt="Pantalla de inicio en modo claro">
+  <img src="docs/screenshots/ajustes-oscuro.png" width="220" alt="Configuración: importar, gastos fijos, ahorro de partida y categorías">
 </p>
 </details>
 
 ## Funcionamiento
 
-El cálculo se basa en dos ideas: a qué mes corresponde cada ingreso y qué parte del dinero se reserva para el ahorro.
+El cálculo parte del saldo real de la cuenta, sin cierres ni pasos manuales entre un mes y otro.
 
-- **Mes que financia.** Cada nómina indica el mes que cubre. Una nómina cobrada a final de mes financia, por defecto, el mes siguiente.
-- **Dinero disponible.** Es la parte de los ingresos destinada a gastos en el mes, más el remanente arrastrado del mes anterior, menos los gastos ya registrados.
-- **Ahorro.** El importe ahorrado es la suma de:
-  - el ahorro de partida, que el usuario indica una sola vez si ya disponía de ahorros al empezar;
-  - la cantidad apartada para ahorro en cada nómina;
-  - los sobrantes que el usuario decide traspasar al ahorro al cerrar un mes;
-  - menos los importes que se utilizan del ahorro para cubrir un déficit.
-
-  El ahorro no se calcula de forma automática como diferencia entre lo ingresado y lo gastado. Si al cerrar el mes el sobrante se arrastra al mes siguiente en lugar de traspasarse, no computa como ahorro.
+- **Dinero disponible.** Es el saldo de la cuenta de gastos, que coincide con el del banco una vez importado el extracto.
+- **Ahorro.** El importe ahorrado es el ahorro de partida (lo que ya se tenía al empezar, indicado una sola vez) más los traspasos a ahorro, menos lo que se saca de él. Al importar, las transferencias a la propia cuenta se detectan como ahorro y se pueden corregir una a una.
+- **Efectivo.** Un gasto marcado como "fuera de la cuenta" no cuenta en nada: ni en el saldo ni en el gasto del mes ni en las categorías. Lo que cuenta es la retirada del cajero, que el banco trae como un gasto.
+- **Importaciones seguras.** Importar nunca borra lo apuntado a mano: lo une al movimiento del banco si coincide y, si no, lo deja como está. Si falta un extracto y el saldo no encaja, la app lo avisa antes de guardar.
 
 ## Privacidad y seguridad
 

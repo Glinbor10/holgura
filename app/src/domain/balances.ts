@@ -1,5 +1,5 @@
-import { monthOf, prevMonth } from './dates';
-import type { Cents, Destination, Month, MonthClosing, Transaction } from './types';
+import { lastDayOfMonth } from './dates';
+import type { Cents, Destination, Month, Transaction } from './types';
 
 /** Running balance of a destination; it never resets between months. */
 export const destinationBalance = (destination: Destination, transactions: Transaction[]): Cents =>
@@ -22,34 +22,18 @@ export const destinationBalance = (destination: Destination, transactions: Trans
     return balance + into - out;
   }, destination.initialCents);
 
-export const carryIn = (month: Month, closings: MonthClosing[]): Cents =>
-  closings.find((closing) => closing.month === prevMonth(month))?.carryOutCents ?? 0;
+/** What is left to spend right now: the balance of the spending destinations, which matches the bank. */
+export const spendingBalance = (destinations: Destination[], transactions: Transaction[]): Cents =>
+  destinations
+    .filter((destination) => destination.kind === 'SPENDING')
+    .reduce((sum, destination) => sum + destinationBalance(destination, transactions), 0);
 
-/** Budget for a month: carry-in plus the spending part of the incomes that fund it. */
-export const allowance = (
-  month: Month,
-  destinations: Destination[],
-  transactions: Transaction[],
-  closings: MonthClosing[],
-): Cents => {
-  const spendingIds = new Set(destinations.filter((d) => d.kind === 'SPENDING').map((d) => d.id));
-  const funded = transactions
-    .filter((tx) => tx.type === 'INCOME' && (tx.fundsMonth ?? monthOf(tx.date)) === month)
-    .flatMap((tx) => tx.allocations ?? [])
-    .filter((allocation) => spendingIds.has(allocation.destinationId))
-    .reduce((sum, allocation) => sum + allocation.amountCents, 0);
-  return carryIn(month, closings) + funded;
-};
-
-/** What is left to spend in a month. Transfers do not count. */
-export const available = (
-  month: Month,
-  destinations: Destination[],
-  transactions: Transaction[],
-  closings: MonthClosing[],
-): Cents => {
-  const spent = transactions
-    .filter((tx) => tx.type === 'EXPENSE' && monthOf(tx.date) === month)
-    .reduce((sum, tx) => sum + tx.amountCents, 0);
-  return allowance(month, destinations, transactions, closings) - spent;
-};
+/** The spending balance at the end of each day of the month; index 0 is day 1. */
+export const spendingBalanceByDay = (month: Month, destinations: Destination[], transactions: Transaction[]): Cents[] =>
+  Array.from({ length: Number(lastDayOfMonth(month).slice(8)) }, (_, index) => {
+    const day = `${month}-${String(index + 1).padStart(2, '0')}`;
+    return spendingBalance(
+      destinations,
+      transactions.filter((tx) => tx.date <= day),
+    );
+  });

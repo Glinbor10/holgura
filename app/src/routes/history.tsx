@@ -1,8 +1,6 @@
-import { Box, Button, Stack, Typography } from '@mui/material';
-import { Link } from 'react-router-dom';
+import { Box, Stack, Typography } from '@mui/material';
 import { Money } from '../components/Money';
 import { firstMonthWithActivity } from '../data/mutations';
-import { nextMonthToClose } from '../domain/closing';
 import { monthOf } from '../domain/dates';
 import { accumulatedSavings, savingsHistory } from '../domain/savings';
 import { useRootData } from './root';
@@ -16,7 +14,6 @@ export const HistoryScreen = () => {
   const all = savingsHistory(first ?? monthOf(today), monthOf(today), data.destinations, data.transactions);
   const recent = all.slice(-8);
   const largest = Math.max(...recent.map((row) => Math.abs(row.savingsCents)), 1);
-  const toClose = nextMonthToClose(first, data.closings, today);
   return (
     <Stack spacing={3}>
       <Box>
@@ -57,22 +54,13 @@ export const HistoryScreen = () => {
         ))}
       </Box>
 
-      {toClose ? (
-        <Button component={Link} to="/close" viewTransition variant="contained" size="large">
-          Cerrar {monthLabel(toClose).toLowerCase()}
-        </Button>
-      ) : null}
-
       <Box>
         <Typography variant="h6" sx={{ mb: 1 }}>
           Mes a mes
         </Typography>
         {[...all].reverse().map((row) => (
           <Stack key={row.month} direction="row" sx={{ justifyContent: 'space-between', alignItems: 'baseline', py: 1.5 }}>
-            <Typography sx={{ fontWeight: 700 }}>
-              {monthLabel(row.month)}
-              {data.closings.some((closing) => closing.month === row.month) ? ' (cerrado)' : ''}
-            </Typography>
+            <Typography sx={{ fontWeight: 700 }}>{monthLabel(row.month)}</Typography>
             <AmountText cents={row.savingsCents} plus positive="savings" />
           </Stack>
         ))}

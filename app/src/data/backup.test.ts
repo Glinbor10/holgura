@@ -70,4 +70,15 @@ describe('backup', () => {
   it('still accepts a v0.1 backup that has neither field', () => {
     expect(parseBackup(serializeBackup(withData(), '2026-11-30')).ok).toBe(true);
   });
+
+  it('drops the month closings, payroll template and fundsMonth of an older backup instead of failing', () => {
+    const old = {
+      ...withData(),
+      closings: [{ month: '2026-10', action: 'CARRY', carryOutCents: 100 }],
+      payrollTemplate: { lines: [], remainderDestinationId: 'spending', fundsNextMonth: true },
+    };
+    old.transactions = [{ ...old.transactions[0], fundsMonth: '2026-12' } as never];
+    const result = parseBackup(JSON.stringify(old));
+    expect(result).toEqual({ ok: true, data: withData() });
+  });
 });
