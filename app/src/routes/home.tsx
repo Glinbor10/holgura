@@ -1,4 +1,5 @@
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
 import PaymentsIcon from '@mui/icons-material/Payments';
 import { Alert, Box, Button, Chip, Stack, Typography } from '@mui/material';
 import { useMemo, useState, type ReactNode } from 'react';
@@ -81,6 +82,10 @@ export const HomeScreen = () => {
           Si borras la app, pierdes tus datos. Exporta una copia.
         </Alert>
       ) : null}
+
+      <Button component={Link} to="/import" viewTransition variant="contained" startIcon={<FileDownloadOutlinedIcon />} sx={{ alignSelf: 'flex-start' }}>
+        Importar del banco
+      </Button>
 
       <Balance monthName={monthLabel(month).split(' ')[0].toLowerCase()} left={left} budget={budget} series={series} todayIndex={todayIndex}>
         <Stack direction="row" sx={{ gap: 1, mt: 1.5, flexWrap: 'wrap', minHeight: 32 }}>

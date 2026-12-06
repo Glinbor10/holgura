@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseSantanderAmount, parseSantanderDate, parseSantanderStatement } from './santanderStatement';
+import { findChainBreaks, parseSantanderAmount, parseSantanderDate, parseSantanderStatement } from './santanderStatement';
 
 const HEADER = ['Fecha operación', 'Fecha valor', 'Concepto', 'Importe', 'Saldo', 'Divisa'];
 
@@ -7,6 +7,8 @@ const HEADER = ['Fecha operación', 'Fecha valor', 'Concepto', 'Importe', 'Saldo
 const sheet = (movements: string[][]): string[][] => [
   ['', '', 'Cuenta', 'Fecha', '', ''],
   ['', '', 'ES00 0000 0000 0000 0000 0000', '06/12/2026 | 12:52:09', '', ''],
+  ['', '', 'Titular', 'Saldo', '', ''],
+  ['', '', 'GARCIA LOPEZ ANA', '17,11€ EUR', '', ''],
   [],
   ['Movimientos'],
   [],
@@ -91,6 +93,18 @@ describe('parseSantanderStatement', () => {
     expect(result.chainBreaks).toEqual([1]);
   });
 
+  it('reads the account holder from the preamble', () => {
+    const result = parseSantanderStatement(FILE);
+    if (!result.ok) throw new Error('expected ok');
+    expect(result.holder).toBe('GARCIA LOPEZ ANA');
+  });
+
+  it('has no holder when the preamble does not name one', () => {
+    const result = parseSantanderStatement([HEADER, ['03/08/2026', '03/08/2026', 'X', '1,00€', '1,00€', 'EUR']]);
+    if (!result.ok) throw new Error('expected ok');
+    expect(result.holder).toBeUndefined();
+  });
+
   it('rejects a sheet without the Santander header', () => {
     const result = parseSantanderStatement([['Fecha', 'Importe'], ['01/08/2026', '1,00€']]);
     expect(result).toEqual({ ok: false, error: 'NOT_SANTANDER' });
@@ -104,5 +118,22 @@ describe('parseSantanderStatement', () => {
   it('rejects a currency other than EUR', () => {
     const usd = sheet([['03/08/2026', '03/08/2026', 'X', '1,00€', '1,00€', 'USD']]);
     expect(parseSantanderStatement(usd)).toEqual({ ok: false, error: 'INVALID_ROW' });
+  });
+});
+
+describe('findChainBreaks', () => {
+  const move = (amountCents: number, balanceCents: number) => ({ date: '2026-08-01', concept: 'X', amountCents, balanceCents });
+
+  it('finds no break when every balance follows from the previous one', () => {
+    expect(findChainBreaks([move(100, 1100), move(-50, 1050), move(10, 1060)])).toEqual([]);
+  });
+
+  it('points at the movement whose balance does not follow', () => {
+    expect(findChainBreaks([move(100, 1100), move(-50, 900), move(10, 910)])).toEqual([1]);
+  });
+
+  it('has nothing to compare with fewer than two movements', () => {
+    expect(findChainBreaks([])).toEqual([]);
+    expect(findChainBreaks([move(100, 1100)])).toEqual([]);
   });
 });

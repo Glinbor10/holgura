@@ -21,6 +21,8 @@ export type StatementResult =
       openingCents: Cents;
       /** Indexes in `movements` whose balance does not follow from the previous one. */
       chainBreaks: number[];
+      /** Account holder as written in the file header, when present. */
+      holder?: string;
     }
   | { ok: false; error: StatementError };
 
@@ -62,6 +64,17 @@ const parseRow = (row: string[]): BankMovement | null => {
   return { date, concept: (row[2] ?? '').trim(), amountCents, balanceCents };
 };
 
+/** Indexes whose balance is not the previous balance plus their amount. `movements` must be oldest first. */
+export const findChainBreaks = (movements: BankMovement[]): number[] =>
+  movements.flatMap((movement, index) =>
+    index > 0 && movements[index - 1].balanceCents + movement.amountCents !== movement.balanceCents ? [index] : [],
+  );
+
+const readHolder = (preamble: string[][]): string | undefined => {
+  const label = preamble.findIndex((row) => row[2]?.trim() === 'Titular');
+  return label === -1 ? undefined : preamble[label + 1]?.[2]?.trim() || undefined;
+};
+
 /** Reads the rows of a Santander account statement sheet (already extracted as text cells). */
 export const parseSantanderStatement = (rows: string[][]): StatementResult => {
   const headerIndex = rows.findIndex(isHeader);
@@ -77,14 +90,12 @@ export const parseSantanderStatement = (rows: string[][]): StatementResult => {
   }
   // The file lists the newest movement first.
   const movements = (parsed as BankMovement[]).reverse();
-  const chainBreaks = movements.flatMap((movement, index) =>
-    index > 0 && movements[index - 1].balanceCents + movement.amountCents !== movement.balanceCents ? [index] : [],
-  );
   const oldest = movements[0];
   return {
     ok: true,
     movements,
     openingCents: oldest ? oldest.balanceCents - oldest.amountCents : 0,
-    chainBreaks,
+    chainBreaks: findChainBreaks(movements),
+    holder: readHolder(rows.slice(0, headerIndex)),
   };
 };
