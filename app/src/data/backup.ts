@@ -12,7 +12,9 @@ const isObject = (value: unknown): value is Json => typeof value === 'object' &&
 const isCents = (value: unknown): boolean => Number.isInteger(value);
 const isDate = (value: unknown): boolean => typeof value === 'string' && ISO_DATE.test(value);
 const isMonth = (value: unknown): boolean => typeof value === 'string' && MONTH.test(value);
-const everyObject = (value: unknown, check: (item: Json) => boolean): boolean =>
+const isSource = (value: unknown): boolean =>
+  isObject(value) && value.bank === 'santander' && typeof value.fingerprint === 'string' && typeof value.concept === 'string';
+const everyObject =(value: unknown, check: (item: Json) => boolean): boolean =>
   Array.isArray(value) && value.every((item) => isObject(item) && typeof item.id !== 'undefined' && check(item));
 
 const isValidFormat = (data: Json): boolean => {
@@ -27,6 +29,8 @@ const isValidFormat = (data: Json): boolean => {
         isDate(tx.date) &&
         isCents(tx.amountCents) &&
         (tx.fundsMonth === undefined || isMonth(tx.fundsMonth)) &&
+        (tx.source === undefined || isSource(tx.source)) &&
+        (tx.outsideAccount === undefined || typeof tx.outsideAccount === 'boolean') &&
         (tx.allocations === undefined ||
           (Array.isArray(tx.allocations) && tx.allocations.every((a) => isObject(a) && isCents(a.amountCents)))),
     ) &&
