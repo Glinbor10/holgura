@@ -7,10 +7,10 @@ Los tests usan un fichero **inventado** con el formato real; nunca datos del usu
 - [ ] 1.1 Revisar y cerrar las decisiones pendientes de `proposal.md`
 
 ## 2. Dominio puro (`src/domain`)
-- [ ] 2.1 `santanderStatement`: texto de importe y fecha a céntimos e ISO
-- [ ] 2.2 Cadena de saldos y saldo anterior al primer movimiento
-- [ ] 2.3 Huella de duplicados y fusión de lotes
-- [ ] 2.5 Emparejar movimientos manuales con los del banco (mismo importe, fecha igual o cercana)
+- [x] 2.1 `santanderStatement`: texto de importe y fecha a céntimos e ISO
+- [x] 2.2 Cadena de saldos y saldo anterior al primer movimiento
+- [x] 2.3 Huella de duplicados y fusión de lotes
+- [x] 2.5 Emparejar movimientos manuales con los del banco (mismo importe, fecha igual o cercana)
 - [ ] 2.4 Propuesta de clasificación (gasto, ingreso, nómina, traspaso a Ahorro)
 
 ## 3. Datos (`src/data`)
