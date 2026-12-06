@@ -11,8 +11,7 @@ La clave de firma existe, está fuera del repo y sus 4 secretos están subidos. 
 [`docs/DESARROLLO.md`](docs/DESARROLLO.md).
 
 **Hecho:** especificación, diseño y tareas (`openspec/`); lógica del dinero con tests; 8 pantallas en claro y
-oscuro más la pantalla de nómina (`/payroll`, "Ha llegado la nómina", con importe prellenado desde Ajustes y
-pregunta de para qué mes es); teclado numérico propio; márgenes de la barra de estado con `--safe-area-inset-*`;
+oscuro; importar el extracto de Santander (`/import`; la nómina entra sola al importar); teclado numérico propio; márgenes de la barra de estado con `--safe-area-inset-*`;
 logo: escudo partido en azul y dorado por un `$` cuyos picos cortan el escudo (fuentes en `app/assets/`).
 
 **Sigue sin verificar en un móvil real:** SQLite en el teléfono, exportar/compartir e importar copias, que la app
@@ -28,13 +27,14 @@ arranque sin el permiso `INTERNET`, y los márgenes de la barra de estado y el t
   frase "tus datos no salen del móvil" es literal y recuperar datos solo es posible con la copia exportada.
 - Permiso `INTERNET` quitado: si la app no abre en el móvil, hay que devolverlo.
 - El README es solo para visitantes (qué hace, capturas, descargar el APK). Lo de mantenimiento va en `docs/`.
-- La nómina es una pantalla propia, no un tipo de movimiento de Añadir: el `+` solo ofrece Gasto e Ingreso.
+- No hay pantalla de nómina ni cierre de mes (decisión del 6/12/2026): la nómina llega al importar el extracto y el
+  disponible es el saldo real de Gastos. El `+` solo ofrece Gasto e Ingreso, a mano y como algo secundario.
 - La interfaz no habla de "destinos": por dentro hay un bolsillo de gastos y uno de ahorro, pero el usuario solo ve
-  "Disponible", "Ahorrado" y, en Configuración, "Apartar para ahorro" de cada nómina. No reabras la gestión de destinos.
+  "Disponible", "Ahorrado" y, en Configuración, "Ahorro de partida". No reabras la gestión de destinos.
 - Barra inferior: una sola píldora con Inicio, Movimientos y Configuración (icono de engranaje con pincel) y el `+`
   dentro, al final. El `+` abre un menú animado con Gasto (borde rojo) e Ingreso (borde verde); la pantalla de añadir
-  recibe el tipo por la URL (`?kind=`) y no tiene selector. El ahorro es una tarjeta en Inicio; Gastos fijos y Cierre
-  de mes viven en Configuración.
+  recibe el tipo por la URL (`?kind=`) y no tiene selector. El ahorro es una tarjeta en Inicio; Importar y Gastos fijos
+  también están en Configuración.
 - Colores con significado: **dorado** = ahorro (tarjeta Ahorrado, chip, histórico; es `secondary` del tema), **azul-violeta** =
   dinero disponible e interfaz, **verde** = ingreso, **rojo** = gasto (menú del `+`, gráficas de fondo y sus símbolos).
 - El aviso de copia solo sale si pasan más de 30 días sin exportar (o desde el primer movimiento).
@@ -67,7 +67,7 @@ Antes de dar algo por terminado: `npx tsc -b`, `npm test` y `npm run build` en v
 
 ## Arquitectura
 
-- `app/src/domain`: reglas del dinero como **funciones puras** (saldos, reparto de nómina, cierre de mes,
+- `app/src/domain`: reglas del dinero como **funciones puras** (saldos, importación y emparejado con lo manual,
   gastos fijos, ahorro, ritmo diario). Aquí va el TDD: test primero, y solo tests que puedan fallar por
   un cambio en nuestro código.
 - `app/src/data`: persistencia detrás de la interfaz `Repository` (SQLite en Android, localStorage en web),
@@ -78,10 +78,9 @@ Antes de dar algo por terminado: `npx tsc -b`, `npm test` y `npm run build` en v
 ## Reglas del dominio que no se pueden romper
 
 - Los importes son **céntimos enteros**, nunca decimales.
-- Cada ingreso tiene `fundsMonth`: el mes que financia. La pantalla de nómina pregunta **para qué mes es** (por
-  defecto el siguiente si cobra a final de mes); la fecha del movimiento es siempre hoy.
-- El saldo de un destino no se reinicia por mes; `available(mes)` ignora las transferencias.
-- Un mes cerrado no se edita; solo se reabre el **último** cerrado, y los meses se cierran en orden.
+- El saldo de un destino no se reinicia por mes. "Disponible" es `spendingBalance`: el saldo de Gastos, que debe
+  coincidir con el del banco. Lo `outsideAccount` (efectivo) cuenta como gasto del mes pero no mueve el saldo.
+- No hay meses cerrados: cualquier movimiento se puede editar. Importar nunca borra lo apuntado a mano.
 - Un export de copia es el mismo JSON que se guarda; importar valida todo antes de tocar los datos.
 
 ## Convenciones de código
