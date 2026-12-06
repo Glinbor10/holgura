@@ -11,18 +11,18 @@ Los tests usan un fichero **inventado** con el formato real; nunca datos del usu
 - [x] 2.2 Cadena de saldos y saldo anterior al primer movimiento
 - [x] 2.3 Huella de duplicados y fusión de lotes
 - [x] 2.5 Emparejar movimientos manuales con los del banco (mismo importe, fecha igual o cercana)
-- [ ] 2.4 Propuesta de clasificación (gasto, ingreso, nómina, traspaso a Ahorro)
+- [x] 2.4 Propuesta de clasificación (gasto, ingreso, traspaso a/desde Ahorro). Una nómina es un ingreso: el ahorro ya llega como traspaso aparte del banco
 
 ## 3. Datos (`src/data`)
 - [x] 3.1 Lector del `.xlsx` propio (zip con `DecompressionStream` + XML), sin librería nueva; probado con un fichero real de Santander
-- [ ] 3.2 Campo de origen en `Transaction` y validación en la copia de seguridad (campo opcional, sin subir `schemaVersion`)
-- [ ] 3.4 Campo "fuera de la cuenta" (efectivo) y su exclusión del saldo, en `Transaction` y en la copia de seguridad
-- [ ] 3.3 Guardado atómico del lote
+- [x] 3.2 Campo de origen en `Transaction` y validación en la copia de seguridad (campo opcional, sin subir `schemaVersion`)
+- [x] 3.4 Campo "fuera de la cuenta" (efectivo) y su exclusión del saldo, en `Transaction` y en la copia de seguridad
+- [x] 3.3 Guardado atómico del lote
 
 ## 4. Pantallas
-- [ ] 4.1 Importar: elegir ficheros, resumen, confirmar
-- [ ] 4.2 Pasos por banco y botón a la ayuda oficial (Santander; resto "próximamente")
-- [ ] 4.3 Editar descripción y categoría de un movimiento importado
+- [x] 4.1 Importar: elegir ficheros, resumen, confirmar (verificado en navegador con extractos inventados; falta el móvil)
+- [x] 4.2 Pasos por banco y botón a la ayuda oficial (Santander; resto "próximamente")
+- [x] 4.3 Editar descripción y categoría de un movimiento importado (verificado en navegador)
 
 ## 4b. Quitar el cierre de mes y `fundsMonth`
 - [ ] 4b.1 Resumen mensual calculado de movimientos y traspasos (`monthly-summary`), con tests
@@ -31,6 +31,7 @@ Los tests usan un fichero **inventado** con el formato real; nunca datos del usu
 - [ ] 4b.4 Importar copias antiguas con cierres: se ignoran sin error
 
 ## 5. Verificación en móvil real (sin verificar hasta hacerla)
+- [ ] 5.0 Abrir el enlace de ayuda de Santander desde la app sin permiso `INTERNET` (sin verificar)
 - [ ] 5.1 Importar los 12 meses de 2026 y comprobar que los saldos cuadran con el banco
 - [ ] 5.2 Importar en modo avión y sin permiso `INTERNET`
 
