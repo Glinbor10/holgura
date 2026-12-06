@@ -1,20 +1,17 @@
 import { firstTransactionDate } from '../domain/activity';
-import { available, destinationBalance } from '../domain/balances';
+import { destinationBalance } from '../domain/balances';
 import { fingerprint } from '../domain/bankImport';
 import type { ProposedKind } from '../domain/bankClassify';
 import type { ManualMatch } from '../domain/bankMatching';
-import { buildClosing, canClose, canReopen } from '../domain/closing';
 import { monthOf } from '../domain/dates';
 import { pendingRecurringExpenses, recurringKey } from '../domain/recurring';
 import type { BankMovement } from '../domain/santanderStatement';
 import type {
   Allocation,
   Cents,
-  ClosingAction,
   DestinationKind,
   IsoDate,
   Month,
-  PayrollTemplate,
   RecurringExpense,
   Transaction,
 } from '../domain/types';
@@ -22,18 +19,7 @@ import type { AppData } from './appData';
 
 const newId = (): string => crypto.randomUUID();
 
-const isClosed = (data: AppData, date: IsoDate): boolean => data.closings.some((c) => c.month === monthOf(date));
-
-const assertOpen = (data: AppData, date: IsoDate): void => {
-  if (isClosed(data, date)) {
-    throw new Error('MONTH_CLOSED');
-  }
-};
-
-const withTransaction = (data: AppData, tx: Transaction): AppData => {
-  assertOpen(data, tx.date);
-  return { ...data, transactions: [...data.transactions, tx] };
-};
+const withTransaction = (data: AppData, tx: Transaction): AppData => ({ ...data, transactions: [...data.transactions, tx] });
 
 export const addExpense = (
   data: AppData,
@@ -42,7 +28,7 @@ export const addExpense = (
 
 export const addIncome = (
   data: AppData,
-  input: { date: IsoDate; allocations: Allocation[]; fundsMonth: Month; note?: string },
+  input: { date: IsoDate; allocations: Allocation[]; note?: string },
 ): AppData =>
   withTransaction(data, {
     id: newId(),
@@ -50,7 +36,6 @@ export const addIncome = (
     date: input.date,
     amountCents: input.allocations.reduce((sum, a) => sum + a.amountCents, 0),
     allocations: input.allocations,
-    fundsMonth: input.fundsMonth,
     note: input.note,
   });
 
@@ -60,8 +45,6 @@ export const updateTransaction = (data: AppData, id: string, patch: Partial<Tran
     throw new Error('NOT_FOUND');
   }
   const updated = { ...current, ...patch };
-  assertOpen(data, current.date);
-  assertOpen(data, updated.date);
   return { ...data, transactions: data.transactions.map((tx) => (tx.id === id ? updated : tx)) };
 };
 
@@ -70,7 +53,6 @@ export const deleteTransaction = (data: AppData, id: string): AppData => {
   if (!current) {
     throw new Error('NOT_FOUND');
   }
-  assertOpen(data, current.date);
   const skipped = current.recurringId ? [...(data.skippedRecurring ?? []), recurringKey(current.recurringId, monthOf(current.date))] : data.skippedRecurring;
   return { ...data, transactions: data.transactions.filter((tx) => tx.id !== id), skippedRecurring: skipped };
 };
@@ -88,7 +70,6 @@ export const generateRecurring = (data: AppData, today: IsoDate): AppData => {
     ...stillMatters,
   ]);
   const created: Transaction[] = pendingRecurringExpenses(data.recurring, generated, today)
-    .filter((item) => !isClosed(data, item.date))
     .map((item) => ({
       id: newId(),
       type: 'EXPENSE',
@@ -136,44 +117,6 @@ export const deleteRecurring = (data: AppData, id: string): AppData => ({
 
 export const firstMonthWithActivity = (data: AppData): Month | undefined => firstTransactionDate(data.transactions)?.slice(0, 7);
 
-export const closeMonth = (data: AppData, month: Month, action: ClosingAction, today: IsoDate): AppData => {
-  const firstMonth = firstMonthWithActivity(data);
-  if (firstMonth === undefined || !canClose(month, today, data.closings, firstMonth)) {
-    throw new Error('CANNOT_CLOSE');
-  }
-  const spending = data.destinations.find((d) => d.kind === 'SPENDING' && !d.archived);
-  const savings = data.destinations.find((d) => d.kind === 'SAVINGS' && !d.archived);
-  if (!spending || !savings) {
-    throw new Error('MISSING_DESTINATIONS');
-  }
-  const remaining = available(month, data.destinations, data.transactions, data.closings);
-  const { closing, transfer } = buildClosing(month, remaining, action, {
-    spendingId: spending.id,
-    savingsId: savings.id,
-  });
-  if (!transfer) {
-    return { ...data, closings: [...data.closings, closing] };
-  }
-  const transferTx: Transaction = { id: newId(), type: 'TRANSFER', ...transfer };
-  return {
-    ...data,
-    transactions: [...data.transactions, transferTx],
-    closings: [...data.closings, { ...closing, transferId: transferTx.id }],
-  };
-};
-
-export const reopenMonth = (data: AppData, month: Month): AppData => {
-  if (!canReopen(month, data.closings)) {
-    throw new Error('CANNOT_REOPEN');
-  }
-  const closing = data.closings.find((c) => c.month === month);
-  return {
-    ...data,
-    transactions: data.transactions.filter((tx) => tx.id !== closing?.transferId),
-    closings: data.closings.filter((c) => c.month !== month),
-  };
-};
-
 export const addDestination = (data: AppData, input: { name: string; kind: DestinationKind }): AppData => {
   if (input.kind === 'SPENDING' && data.destinations.some((d) => d.kind === 'SPENDING' && !d.archived)) {
     throw new Error('SPENDING_ALREADY_EXISTS');
@@ -217,21 +160,6 @@ export const archiveCategory = (data: AppData, id: string): AppData => ({
   ...data,
   categories: data.categories.map((c) => (c.id === id ? { ...c, archived: true } : c)),
 });
-
-export const setPayrollTemplate = (data: AppData, payrollTemplate: PayrollTemplate): AppData => ({
-  ...data,
-  payrollTemplate,
-});
-
-/** Sets how much a savings destination gets from each payroll (0 clears it). Spending gets the rest. */
-export const setPayrollLine = (data: AppData, destinationId: string, amountCents: Cents): AppData => {
-  if (data.destinations.find((d) => d.id === destinationId)?.kind === 'SPENDING') {
-    throw new Error('SPENDING_GETS_THE_REST');
-  }
-  const others = data.payrollTemplate.lines.filter((line) => line.destinationId !== destinationId);
-  const lines = amountCents > 0 ? [...others, { destinationId, amountCents }] : others;
-  return { ...data, payrollTemplate: { ...data.payrollTemplate, lines } };
-};
 
 /** Sets the savings the user already had when starting to use the app (the savings balance starts from it). */
 export const setStartingSavings = (data: AppData, amountCents: Cents): AppData => {
@@ -289,8 +217,6 @@ export const importBankMovements = (
       return [transactionId, { ...current, date: movement.date, source: sourceOf(movement) }] as const;
     }),
   );
-  [...created, ...merged.values()].forEach((tx) => assertOpen(data, tx.date));
-  input.merge.forEach(({ transactionId }) => assertOpen(data, data.transactions.find((tx) => tx.id === transactionId)!.date));
   return {
     ...data,
     destinations:

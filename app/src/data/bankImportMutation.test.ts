@@ -38,10 +38,9 @@ describe('importBankMovements', () => {
     expect(data.transactions[2]).toMatchObject({ fromDestinationId: SPENDING_ID, toDestinationId: SAVINGS_ID, amountCents: 100000 });
   });
 
-  it('puts an imported income entirely in the spending destination and funds the month of its date', () => {
+  it('puts an imported income entirely in the spending destination', () => {
     const data = importBankMovements(createInitialData(), { create: [create[1]], merge: [] });
     expect(data.transactions[0].allocations).toEqual([{ destinationId: SPENDING_ID, amountCents: 150000 }]);
-    expect(data.transactions[0].fundsMonth).toBeUndefined();
   });
 
   it('moves money from savings back to spending for an incoming own transfer', () => {
@@ -68,12 +67,6 @@ describe('importBankMovements', () => {
     const once = importBankMovements(createInitialData(), { create, merge: [] });
     const twice = importBankMovements(once, { create, merge: [] });
     expect(twice.transactions).toHaveLength(3);
-  });
-
-  it('refuses a closed month and changes nothing', () => {
-    const closed = { ...createInitialData(), closings: [{ month: '2026-08', action: 'CARRY' as const, carryOutCents: 0 }] };
-    expect(() => importBankMovements(closed, { create, merge: [] })).toThrow('MONTH_CLOSED');
-    expect(closed.transactions).toEqual([]);
   });
 
   it('fails as a whole when a merge target no longer exists', () => {

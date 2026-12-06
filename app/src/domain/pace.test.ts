@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { availableByDay, dailyPace, dailySpending, daysLeftInMonth, spendingByCategory } from './pace';
+import { dailyPace, dailySpending, daysLeftInMonth, spendingByCategory } from './pace';
 import { expense, income } from './testFixtures';
 
 describe('dailySpending', () => {
@@ -33,20 +33,6 @@ describe('dailyPace', () => {
   it('is zero when nothing is left or the balance is negative', () => {
     expect(dailyPace(0, '2026-11-26')).toBe(0);
     expect(dailyPace(-500, '2026-11-26')).toBe(0);
-  });
-});
-
-describe('availableByDay', () => {
-  it('starts from the allowance and drops with each day of spending', () => {
-    const txs = [expense('2026-11-01', 5000), expense('2026-11-03', 2000)];
-    const series = availableByDay('2026-11', 100000, txs);
-    expect(series).toHaveLength(30);
-    expect(series.slice(0, 4)).toEqual([95000, 95000, 93000, 93000]);
-    expect(series[29]).toBe(93000);
-  });
-
-  it('ignores spending from other months', () => {
-    expect(availableByDay('2026-11', 1000, [expense('2026-10-30', 400)])[0]).toBe(1000);
   });
 });
 

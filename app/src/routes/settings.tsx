@@ -3,7 +3,7 @@ import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { Capacitor } from '@capacitor/core';
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
-import { Alert, Box, Button, ButtonBase, IconButton, InputAdornment, Stack, Switch, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, ButtonBase, IconButton, InputAdornment, Stack, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
 import { Link, useFetcher, useRevalidator, type ActionFunctionArgs } from 'react-router-dom';
 import { Group, GroupRow } from '../components/Group';
@@ -13,13 +13,11 @@ import {
   addCategory,
   archiveCategory,
   renameCategory,
-  setPayrollLine,
-  setPayrollTemplate,
   setStartingSavings,
 } from '../data/mutations';
 import { mutate, replaceData } from '../data/store';
 import { centsToInput, parseEuros } from '../domain/money';
-import type { Cents, PayrollTemplate } from '../domain/types';
+import type { Cents } from '../domain/types';
 import { useRootData } from './root';
 import { CategoryBadge } from './shared';
 
@@ -35,13 +33,6 @@ export const settingsAction = async ({ request }: ActionFunctionArgs) => {
       await mutate((data) => renameCategory(data, id, name));
     } else if (intent === 'category-archive') {
       await mutate((data) => archiveCategory(data, id));
-    } else if (intent === 'payroll-amount') {
-      const text = String(form.get('amount') ?? '').trim();
-      const amountCents = text === '' ? undefined : parseEuros(text);
-      if (amountCents === null) {
-        return { error: 'Escribe un importe válido para la nómina.' };
-      }
-      await mutate((data) => setPayrollTemplate(data, { ...data.payrollTemplate, amountCents }));
     } else if (intent === 'savings-start') {
       const text = String(form.get('amount') ?? '').trim();
       const amountCents = text === '' ? 0 : parseEuros(text);
@@ -49,15 +40,6 @@ export const settingsAction = async ({ request }: ActionFunctionArgs) => {
         return { error: 'Escribe un importe válido para el ahorro.' };
       }
       await mutate((data) => setStartingSavings(data, amountCents));
-    } else if (intent === 'payroll-funds-next') {
-      await mutate((data) => setPayrollTemplate(data, { ...data.payrollTemplate, fundsNextMonth: form.get('value') === 'true' }));
-    } else if (intent === 'destination-payroll') {
-      const text = String(form.get('amount') ?? '').trim();
-      const amountCents = text === '' ? 0 : parseEuros(text);
-      if (amountCents === null) {
-        return { error: 'Escribe un importe válido para el destino.' };
-      }
-      await mutate((data) => setPayrollLine(data, id, amountCents));
     }
   } catch (error) {
     return { error: errorMessage(error) };
@@ -96,9 +78,6 @@ const NameInput = ({ value, onCommit, label }: { value: string; onCommit: (name:
   />
 );
 
-const payrollLineCents = (template: PayrollTemplate, destinationId: string): Cents =>
-  template.lines.find((line) => line.destinationId === destinationId)?.amountCents ?? 0;
-
 const AmountField = ({ cents, label, placeholder, onCommit }: { cents: Cents; label: string; placeholder: string; onCommit: (amount: string) => void }) => (
   <TextField
     hiddenLabel
@@ -120,7 +99,6 @@ export const SettingsScreen = () => {
   const revalidator = useRevalidator();
   const [backupMessage, setBackupMessage] = useState<{ severity: 'success' | 'error'; text: string } | null>(null);
   const savingsDestination = data.destinations.find((destination) => destination.kind === 'SAVINGS' && !destination.archived);
-  const savingsId = savingsDestination?.id;
   const startingSavings = savingsDestination?.initialCents ?? 0;
   const categories = data.categories.filter((category) => !category.archived);
 
@@ -179,7 +157,6 @@ export const SettingsScreen = () => {
       <Group>
         <LinkRow to="/import" title="Importar del banco" detail="Carga el extracto de Santander sin apuntar nada a mano" />
         <LinkRow to="/recurring" title="Gastos fijos" detail="Alquiler, suscripciones y pagos que se repiten" />
-        <LinkRow to="/close" title="Cierre de mes" detail="Decide qué pasa con lo que sobra o falta" />
         <GroupRow>
           <Box sx={{ flex: 1 }}>
             <Typography sx={{ fontWeight: 700 }}>Ahorro de partida</Typography>
@@ -196,53 +173,6 @@ export const SettingsScreen = () => {
           />
         </GroupRow>
       </Group>
-
-      <Box>
-        <Typography variant="h6">Tu nómina</Typography>
-        <Typography sx={{ color: 'text.secondary', mb: 1.5 }}>Se usa al pulsar "Ha llegado la nómina" en Inicio.</Typography>
-        <Group>
-          <GroupRow>
-            <Typography sx={{ flex: 1, fontWeight: 700 }}>Importe habitual</Typography>
-            <AmountField
-              key={data.payrollTemplate.amountCents ?? 0}
-              label="Importe habitual de la nómina"
-              cents={data.payrollTemplate.amountCents ?? 0}
-              placeholder="Opcional"
-              onCommit={(amount) => submit({ intent: 'payroll-amount', amount })}
-            />
-          </GroupRow>
-          {savingsId === undefined ? null : (
-            <GroupRow>
-              <Box sx={{ flex: 1 }}>
-                <Typography sx={{ fontWeight: 700 }}>Apartar para ahorro</Typography>
-                <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                  De cada nómina. El resto es para gastar.
-                </Typography>
-              </Box>
-              <AmountField
-                key={payrollLineCents(data.payrollTemplate, savingsId)}
-                label="Cuánto ahorrar de cada nómina"
-                cents={payrollLineCents(data.payrollTemplate, savingsId)}
-                placeholder="0"
-                onCommit={(amount) => submit({ intent: 'destination-payroll', id: savingsId, amount })}
-              />
-            </GroupRow>
-          )}
-          <GroupRow>
-            <Box sx={{ flex: 1 }}>
-              <Typography sx={{ fontWeight: 700 }}>Financia el mes siguiente</Typography>
-              <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                Para quien cobra a final de mes
-              </Typography>
-            </Box>
-            <Switch
-              checked={data.payrollTemplate.fundsNextMonth}
-              onChange={(event) => submit({ intent: 'payroll-funds-next', value: String(event.target.checked) })}
-              slotProps={{ input: { 'aria-label': 'Financia el mes siguiente' } }}
-            />
-          </GroupRow>
-        </Group>
-      </Box>
 
       <Box>
         <Typography variant="h6" sx={{ mb: 1.5 }}>

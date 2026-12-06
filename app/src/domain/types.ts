@@ -41,8 +41,6 @@ export interface Transaction {
   amountCents: Cents;
   categoryId?: string;
   note?: string;
-  /** INCOME only: month this income funds. Defaults to the month of `date`. */
-  fundsMonth?: Month;
   /** INCOME only: how the income is split between destinations. */
   allocations?: Allocation[];
   /** TRANSFER only. */
@@ -56,17 +54,6 @@ export interface Transaction {
   outsideAccount?: boolean;
 }
 
-export type ClosingAction = 'TO_SAVINGS' | 'CARRY' | 'COVER_FROM_SAVINGS';
-
-export interface MonthClosing {
-  month: Month;
-  action: ClosingAction;
-  /** Amount carried into the following month (can be negative). */
-  carryOutCents: Cents;
-  /** Id of the transfer created by this closing, if any. */
-  transferId?: string;
-}
-
 export interface RecurringExpense {
   id: string;
   name: string;
@@ -76,14 +63,4 @@ export interface RecurringExpense {
   active: boolean;
   /** First month for which expenses are generated. */
   startMonth: Month;
-}
-
-export interface PayrollTemplate {
-  /** Usual net payroll, to prefill the "payroll arrived" screen. Optional. */
-  amountCents?: Cents;
-  /** Fixed lines; whatever is left goes to `remainderDestinationId`. */
-  lines: Allocation[];
-  remainderDestinationId: string;
-  /** If true, a payroll funds the month after the one it is received in. */
-  fundsNextMonth: boolean;
 }

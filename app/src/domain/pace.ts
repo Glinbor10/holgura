@@ -20,12 +20,6 @@ export const daysLeftInMonth = (today: IsoDate): number =>
 export const dailyPace = (leftCents: Cents, today: IsoDate): Cents =>
   leftCents > 0 ? Math.floor(leftCents / daysLeftInMonth(today)) : 0;
 
-/** Money still available at the end of each day of the month, starting from the month allowance. */
-export const availableByDay = (month: Month, allowanceCents: Cents, transactions: Transaction[]): Cents[] => {
-  let left = allowanceCents;
-  return dailySpending(month, transactions).map((spent) => (left -= spent));
-};
-
 /** Expenses of the month grouped by category, biggest first. */
 export const spendingByCategory = (
   month: Month,

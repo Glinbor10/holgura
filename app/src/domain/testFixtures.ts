@@ -22,14 +22,12 @@ const nextId = () => `tx${++counter}`;
 export const income = (
   date: string,
   allocations: { destinationId: string; amountCents: number }[],
-  fundsMonth?: string,
 ): Transaction => ({
   id: nextId(),
   type: 'INCOME',
   date,
   amountCents: allocations.reduce((sum, a) => sum + a.amountCents, 0),
   allocations,
-  fundsMonth,
 });
 
 export const expense = (date: string, amountCents: number): Transaction => ({

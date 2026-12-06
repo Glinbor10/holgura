@@ -1,9 +1,8 @@
 import { classifyMovement, type ProposedKind } from './bankClassify';
 import { matchManual, type ManualMatch } from './bankMatching';
 import { mergeBatches, splitNew } from './bankImport';
-import { monthOf } from './dates';
 import { findChainBreaks, type BankMovement } from './santanderStatement';
-import type { Cents, IsoDate, Month, MonthClosing, Transaction } from './types';
+import type { Cents, IsoDate, Transaction } from './types';
 
 export interface ImportPlan {
   /** New movements to create, each with the kind the importer proposes. */
@@ -24,8 +23,6 @@ export interface ImportPlan {
   lastBalanceCents: Cents | undefined;
   /** True when the app has no movements yet, so the opening balance can seed the spending balance. */
   firstImport: boolean;
-  /** Closed months the import would touch: they have to be reopened first. */
-  blockedMonths: Month[];
 }
 
 const storedFingerprints = (transactions: Transaction[]): Set<string> =>
@@ -34,13 +31,11 @@ const storedFingerprints = (transactions: Transaction[]): Set<string> =>
 export const buildImportPlan = (
   batches: BankMovement[][],
   holder: string | undefined,
-  data: { transactions: Transaction[]; closings: MonthClosing[] },
+  data: { transactions: Transaction[] },
 ): ImportPlan => {
   const joined = mergeBatches(batches);
   const { fresh, duplicates } = splitNew(joined, storedFingerprints(data.transactions));
   const { pairs, unmatchedMovements, unmatchedManual } = matchManual(fresh, data.transactions);
-  const closedMonths = new Set(data.closings.map((closing) => closing.month));
-  const touched = new Set(fresh.map((movement) => monthOf(movement.date)));
   const first = joined[0];
   const chainBreaks = findChainBreaks(joined);
   return {
@@ -53,7 +48,6 @@ export const buildImportPlan = (
     openingCents: first ? first.balanceCents - first.amountCents : undefined,
     lastBalanceCents: joined[joined.length - 1]?.balanceCents,
     firstImport: data.transactions.length === 0,
-    blockedMonths: [...touched].filter((month) => closedMonths.has(month)).sort(),
   };
 };
 

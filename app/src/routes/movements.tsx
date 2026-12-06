@@ -36,7 +36,6 @@ export const MovementsScreen = () => {
   const [params, setParams] = useSearchParams();
   const fetcher = useFetcher<{ error?: string }>();
   const month = params.get('month') ?? monthOf(today);
-  const closed = data.closings.some((closing) => closing.month === month);
   const items = data.transactions.filter((tx) => monthOf(tx.date) === month);
   const spent = items.filter((tx) => tx.type === 'EXPENSE').reduce((sum, tx) => sum + tx.amountCents, 0);
   const earned = items.filter((tx) => tx.type === 'INCOME').reduce((sum, tx) => sum + tx.amountCents, 0);
@@ -51,10 +50,7 @@ export const MovementsScreen = () => {
         <IconButton aria-label="Mes anterior" onClick={() => setParams({ month: prevMonth(month) })}>
           <ChevronLeftIcon />
         </IconButton>
-        <Box sx={{ textAlign: 'center' }}>
-          <Typography variant="h5">{monthLabel(month)}</Typography>
-          {closed ? <Typography sx={{ color: 'text.secondary' }}>Mes cerrado</Typography> : null}
-        </Box>
+        <Typography variant="h5">{monthLabel(month)}</Typography>
         <IconButton aria-label="Mes siguiente" onClick={() => setParams({ month: nextMonth(month) })}>
           <ChevronRightIcon />
         </IconButton>

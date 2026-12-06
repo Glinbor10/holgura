@@ -9,7 +9,6 @@ import { TrendBackdrop } from '../components/TrendBackdrop';
 import { errorMessage } from '../data/errors';
 import { addExpense, addIncome } from '../data/mutations';
 import { mutate } from '../data/store';
-import { monthOf } from '../domain/dates';
 import { formatEuros, parseEuros } from '../domain/money';
 import { INSET_BOTTOM, INSET_TOP } from '../insets';
 import { useRootData } from './root';
@@ -31,7 +30,7 @@ export const addAction = async ({ request }: ActionFunctionArgs) => {
       await mutate((data) => addExpense(data, { date, amountCents: amount, categoryId: String(form.get('categoryId')), note, outsideAccount }));
     } else if (kind === 'income') {
       const allocations = [{ destinationId: String(form.get('destinationId')), amountCents: amount }];
-      await mutate((data) => addIncome(data, { date, allocations, fundsMonth: String(form.get('fundsMonth')), note }));
+      await mutate((data) => addIncome(data, { date, allocations, note }));
     }
   } catch (error) {
     return { error: errorMessage(error) };
@@ -54,7 +53,6 @@ export const AddScreen = () => {
   const [showDetails, setShowDetails] = useState(false);
 
   const amount = parseEuros(amountText);
-  const fundsMonth = monthOf(today);
   const submitLabel = amount === null ? 'Escribe un importe' : `Guardar ${formatEuros(amount)}`;
 
   return (
@@ -95,12 +93,7 @@ export const AddScreen = () => {
           </Button>
           <Collapse in={showDetails}>
             <Stack spacing={1.5} sx={{ pt: 1.5 }}>
-              <Stack direction="row" spacing={1.5}>
-                <TextField name="date" label="Fecha" type="date" defaultValue={today} required fullWidth slotProps={{ inputLabel: { shrink: true } }} />
-                {kind === 'expense' ? null : (
-                  <TextField key={kind} name="fundsMonth" label="Mes que financia" type="month" defaultValue={fundsMonth} required fullWidth slotProps={{ inputLabel: { shrink: true } }} />
-                )}
-              </Stack>
+              <TextField name="date" label="Fecha" type="date" defaultValue={today} required fullWidth slotProps={{ inputLabel: { shrink: true } }} />
               <TextField name="note" label="Nota (opcional)" />
               {kind === 'expense' ? (
                 <FormControlLabel control={<Switch name="outsideAccount" />} label="Fuera de la cuenta (efectivo)" />
