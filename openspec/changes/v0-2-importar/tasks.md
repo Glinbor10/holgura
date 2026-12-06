@@ -1,0 +1,35 @@
+# Tareas: v0.2 importar movimientos
+
+Orden TDD: primero el test que falla, luego el mínimo código. `[x]` = hecha **y verificada**.
+Los tests usan un fichero **inventado** con el formato real; nunca datos del usuario.
+
+## 1. Especificación
+- [ ] 1.1 Revisar y cerrar las decisiones pendientes de `proposal.md`
+
+## 2. Dominio puro (`src/domain`)
+- [ ] 2.1 `santanderStatement`: texto de importe y fecha a céntimos e ISO
+- [ ] 2.2 Cadena de saldos y saldo anterior al primer movimiento
+- [ ] 2.3 Huella de duplicados y fusión de lotes
+- [ ] 2.4 Propuesta de clasificación (gasto, ingreso, nómina, traspaso a Ahorro)
+
+## 3. Datos (`src/data`)
+- [ ] 3.1 Lector del `.xlsx` (zip + XML); verificar con Context7 si se usa librería
+- [ ] 3.2 Campo de origen en `Transaction` y validación en la copia de seguridad (campo opcional, sin subir `schemaVersion`)
+- [ ] 3.3 Guardado atómico del lote
+
+## 4. Pantallas
+- [ ] 4.1 Importar: elegir ficheros, resumen, confirmar
+- [ ] 4.2 Pasos por banco y botón a la ayuda oficial (Santander; resto "próximamente")
+- [ ] 4.3 Editar descripción y categoría de un movimiento importado
+
+## 5. Verificación en móvil real (sin verificar hasta hacerla)
+- [ ] 5.1 Importar los 12 meses de 2026 y comprobar que los saldos cuadran con el banco
+- [ ] 5.2 Importar en modo avión y sin permiso `INTERNET`
+
+## 6. Compartir desde el banco
+- [ ] 6.1 Recibir `.xlsx` compartido y abrir el resumen
+- [ ] 6.2 Verificar en el móvil
+
+## 7. Reorganizar la app con datos reales
+- [ ] 7.1 Inicio centrado en lo importado y lo que falta por clasificar
+- [ ] 7.2 Añadir a mano como acción secundaria
