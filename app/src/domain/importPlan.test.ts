@@ -57,6 +57,7 @@ describe('buildImportPlan', () => {
     const later = move('2026-10-01', 'COMPRA TIENDA', -100, 5000);
     const plan = buildImportPlan([[SHOP, PAY], [later]], HOLDER, EMPTY);
     expect(plan.chainBreaks).toEqual([2]);
+    expect(plan.chainBreakDates).toEqual(['2026-10-01']);
   });
 
   it('blocks months that are already closed', () => {

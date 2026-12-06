@@ -3,7 +3,7 @@ import { matchManual, type ManualMatch } from './bankMatching';
 import { mergeBatches, splitNew } from './bankImport';
 import { monthOf } from './dates';
 import { findChainBreaks, type BankMovement } from './santanderStatement';
-import type { Cents, Month, MonthClosing, Transaction } from './types';
+import type { Cents, IsoDate, Month, MonthClosing, Transaction } from './types';
 
 export interface ImportPlan {
   /** New movements to create, each with the kind the importer proposes. */
@@ -16,6 +16,8 @@ export interface ImportPlan {
   unmatchedManual: Transaction[];
   /** Indexes (in the joined, oldest-first list) where the bank balance does not follow: a file is probably missing. */
   chainBreaks: number[];
+  /** Dates of the movements where the chain breaks, to tell the user where to look. */
+  chainBreakDates: IsoDate[];
   /** Balance before the oldest movement; undefined when there is nothing to import. */
   openingCents: Cents | undefined;
   /** Bank balance after the newest movement. */
@@ -40,12 +42,14 @@ export const buildImportPlan = (
   const closedMonths = new Set(data.closings.map((closing) => closing.month));
   const touched = new Set(fresh.map((movement) => monthOf(movement.date)));
   const first = joined[0];
+  const chainBreaks = findChainBreaks(joined);
   return {
     create: unmatchedMovements.map((movement) => ({ movement, kind: classifyMovement(movement, holder) })),
     merge: pairs,
     duplicates,
     unmatchedManual,
-    chainBreaks: findChainBreaks(joined),
+    chainBreaks,
+    chainBreakDates: chainBreaks.map((index) => joined[index].date),
     openingCents: first ? first.balanceCents - first.amountCents : undefined,
     lastBalanceCents: joined[joined.length - 1]?.balanceCents,
     firstImport: data.transactions.length === 0,
