@@ -25,6 +25,13 @@ export interface Allocation {
   amountCents: Cents;
 }
 
+/** Where an imported movement comes from. The original concept is never edited. */
+export interface TransactionSource {
+  bank: 'santander';
+  fingerprint: string;
+  concept: string;
+}
+
 export type TransactionType = 'INCOME' | 'EXPENSE' | 'TRANSFER';
 
 export interface Transaction {
@@ -43,6 +50,10 @@ export interface Transaction {
   toDestinationId?: string;
   /** EXPENSE generated from a recurring expense. */
   recurringId?: string;
+  /** Set when the movement was imported from a bank statement. */
+  source?: TransactionSource;
+  /** Paid outside the bank account (e.g. cash): never matched with the bank nor counted in the account balance. */
+  outsideAccount?: boolean;
 }
 
 export type ClosingAction = 'TO_SAVINGS' | 'CARRY' | 'COVER_FROM_SAVINGS';
