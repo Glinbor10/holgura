@@ -41,8 +41,9 @@ Falta repetirlo en un móvil real.
 - [ ] 5.2 Importar en modo avión y sin permiso `INTERNET`
 
 ## 6. Compartir desde el banco
-- [ ] 6.1 Recibir `.xlsx` compartido y abrir el resumen
-- [ ] 6.2 Verificar en el móvil
+- [x] 6.1 Recibir `.xlsx` compartido y abrir el resumen (plugin `SharedFiles`, `SEND` y `SEND_MULTIPLE`)
+- [x] 6.1b Verificado en el emulador desde el gestor de archivos: con la app abierta, con la app cerrada (arranque en frío), con dos ficheros a la vez, y sin reprocesar al volver a entrar
+- [ ] 6.2 Verificar en el móvil con la app real de Santander (qué tipo MIME envía; se aceptan `.xlsx` y `application/octet-stream`)
 
 ## 7. Reorganizar la app con datos reales
 - [ ] 7.1 Inicio centrado en lo importado y lo que falta por clasificar
