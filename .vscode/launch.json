@@ -1,0 +1,14 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Holgura Android (emulador)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/android/logs.mjs",
+      "console": "integratedTerminal",
+      "preLaunchTask": "Android: compilar e instalar",
+      "postDebugTask": "Android: cerrar emulador"
+    }
+  ]
+}

@@ -104,8 +104,10 @@ Antes de dar algo por terminado: `npx tsc -b`, `npm test` y `npm run build` en v
   que la app no usa: no digas "ningún permiso", di "sin permiso de internet". No añadas `INTERNET` sin avisar.
 - El APK se firma siempre con la misma clave (ver `docs/SIGNING.md`). **Nunca** commitees una keystore ni sus
   contraseñas, ni las muestres en el chat.
-- El APK se compila en GitHub Actions (workflow `Release`). La máquina del usuario tiene `build-tools` y `adb` en
-  `AppData\Local\Android\Sdk`, pero **no** emulador ni imágenes de sistema.
+- El APK se compila en GitHub Actions (workflow `Release`). La máquina del usuario tiene el SDK en
+  `AppData\Local\Android\Sdk` con `adb`, emulador e imagen de Android 35. Para probar en emulador:
+  F5 en VS Code ("Holgura Android (emulador)"), o `bash scripts/android/run.sh` y `stop.sh` al terminar (el
+  emulador es `holgura_api35`, ver `docs/DESARROLLO.md`).
 
 ## Git
 

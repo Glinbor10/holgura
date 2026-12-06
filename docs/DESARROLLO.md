@@ -28,6 +28,26 @@ la interfaz, y por eso se prueban fácilmente.
 | [`docs/`](SIGNING.md) | Firma del APK y capturas de pantalla |
 | `.github/workflows/` | CI de las pull requests y publicación de versiones con su APK |
 
+## Probar en un emulador de Android
+
+En VS Code: **F5** con la configuración "Holgura Android (emulador)". Crea el emulador `holgura_api35` si falta, lo
+arranca, compila, instala y abre la app, y muestra sus logs (también los `console.log` de la web). Al **detener la
+depuración** se cierra el emulador. Está en `.vscode/launch.json` y `.vscode/tasks.json`.
+
+Las mismas piezas, sin VS Code:
+
+```bash
+bash scripts/android/run.sh    # crea el emulador si falta, lo arranca, compila, instala y abre la app
+node scripts/android/logs.mjs  # logs de la app (Ctrl+C para salir)
+bash scripts/android/stop.sh   # cierra solo el emulador de Holgura
+```
+
+Necesita el SDK de Android (con la imagen `system-images;android-35;google_apis;x86_64`) y el JDK 21. Si ya hay un
+dispositivo conectado (un móvil por `adb`, por ejemplo), lo usa y no abre el emulador. La primera vez tarda unos
+minutos por la compilación de Gradle. Instala el APK de debug, que lleva otra firma que el de las releases: en un
+móvil con una release instalada habría que desinstalarla antes. `cap sync` deja dos ficheros de Gradle con otros
+finales de línea; no los añadas a un commit.
+
 ## Publicar una versión
 
 ```bash
