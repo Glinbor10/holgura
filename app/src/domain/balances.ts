@@ -4,6 +4,10 @@ import type { Cents, Destination, Month, MonthClosing, Transaction } from './typ
 /** Running balance of a destination; it never resets between months. */
 export const destinationBalance = (destination: Destination, transactions: Transaction[]): Cents =>
   transactions.reduce((balance, tx) => {
+    if (tx.outsideAccount) {
+      // Cash and the like never touched the bank account, so the balance must not move.
+      return balance;
+    }
     if (tx.type === 'INCOME') {
       const received = (tx.allocations ?? [])
         .filter((allocation) => allocation.destinationId === destination.id)

@@ -59,3 +59,17 @@ describe('allowance and available', () => {
     expect(allowance('2026-11', destinations, txs, [])).toBe(5000);
   });
 });
+
+describe('movements outside the account (cash)', () => {
+  const cash = { ...expense('2026-12-03', 800), outsideAccount: true };
+
+  it('do not change the spending balance, which has to match the bank', () => {
+    const txs = [income('2026-12-01', [{ destinationId: 'spending', amountCents: 10000 }]), cash];
+    expect(destinationBalance(SPENDING, txs)).toBe(10000);
+  });
+
+  it('still count as spending in the month', () => {
+    const txs = [income('2026-12-01', [{ destinationId: 'spending', amountCents: 10000 }]), cash];
+    expect(available('2026-12', destinations, txs, [])).toBe(9200);
+  });
+});
